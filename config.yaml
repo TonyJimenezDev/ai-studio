@@ -1,0 +1,28 @@
+# AI Studio - global settings
+# Restart the app after changing this file. (Voice mode High quality / Fast is switched in the app itself.)
+
+ollama_url: http://127.0.0.1:11434
+
+# Where the web app runs. 127.0.0.1 means only this computer can reach it.
+host: 127.0.0.1
+port: 8765
+open_browser: true
+
+# Personality selected when you start a new chat (file name in personas/, without .yaml)
+default_persona: mia
+
+# How many recent messages of a conversation are sent to the model each turn
+history_messages: 40
+
+# How long Ollama keeps a model loaded in VRAM after the last message
+keep_alive: 30m
+
+# Document chat (files in the documents/ folder)
+embedding_model: nomic-embed-text
+doc_chunk_chars: 1200
+doc_chunk_overlap: 200
+doc_top_k: 5
+doc_min_score: 0.55   # 0-1; higher = only very relevant passages are used
+
+# Voice: chat model used in Fast voice mode (it stays loaded next to the small voice model)
+fast_chat_model: qwen3:8b

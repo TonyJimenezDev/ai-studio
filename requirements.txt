@@ -1,0 +1,16 @@
+# Install PyTorch with CUDA FIRST (setup.bat does this), otherwise pip picks a CPU-only build:
+#   pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+# Voice: Qwen3-TTS through faster-qwen3-tts (CUDA graphs, ~5x faster). It needs transformers 5.15.1 exactly:
+# newer 5.x versions fail to load the speech tokenizer ("MimiConfig has no attribute rope_theta").
+faster-qwen3-tts==0.5.4
+transformers==5.15.1
+soundfile>=0.12
+# Chat app
+fastapi>=0.115
+uvicorn[standard]>=0.30
+httpx>=0.27
+pyyaml>=6.0
+pypdf>=5.0
+python-docx>=1.1
+numpy>=1.26
+psutil>=5.9

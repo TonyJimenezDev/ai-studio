@@ -1,0 +1,22 @@
+# Large / machine-specific (recreated by setup.bat)
+.venv/
+models/
+cache/
+backups/
+
+# Your data: chats, memories, personas, pictures, voices, documents, audio
+data/
+personas/
+voices/
+documents/
+workspace/
+outputs/
+
+# Private notes for Claude Code
+CLAUDE.md
+AGENTS.md
+notes/
+.claude/
+
+__pycache__/
+*.pyc

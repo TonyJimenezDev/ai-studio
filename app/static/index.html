@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Studio</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.5a8 8 0 0 1-11.7 7.1L4 20l1.3-4.4a8 8 0 1 1 15.2-4.1z"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h1M7.5 8.5v7M12 4.5v15M16.5 7.5v9M21 11v2"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/></symbol>
+    <symbol id="i-scene" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M16 4.6a3.2 3.2 0 0 1 0 6.3M21 20a6 6 0 0 0-3.6-5.5"/></symbol>
+    <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.6 14.4a4.2 4.2 0 0 0 6.8 0"/></symbol>
+    <symbol id="i-memory" viewBox="0 0 24 24"><path d="M12 3.5c-3.6 0-6 2.5-6 5.6 0 2.2 1.2 3.4 1.8 4.6.5 1 .5 2 .5 2.8h7.4c0-.8 0-1.8.5-2.8.6-1.2 1.8-2.4 1.8-4.6 0-3.1-2.4-5.6-6-5.6zM9.5 20h5"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M8.5 13h7M8.5 16.5h5"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.8 9a4.2 4.2 0 0 1 0 6M18.5 6.3a8 8 0 0 1 0 11.4"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7.5 5h3v14h-3zM13.5 5h3v14h-3z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5.5M5.5 12 12 5.5l6.5 6.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-disk" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.5H15"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7 9l5-4.5L17 9M4.5 19.5h15"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 16v4M16.5 18h4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01" stroke-width="3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8.5"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4L15.5 5.5l3 3-10 10zM13.5 7.5l3 3"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 16a8 8 0 1 1 15 0M12 13l3.5-4"/></symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M8 16h1.5M12 12v8M16 8v16M20 11v10M24 15v2"/></svg>
+      <span>AI Studio</span>
+    </div>
+
+    <nav class="nav" aria-label="Sections">
+      <button class="nav-item" data-view="chat"><svg class="ic"><use href="#i-chat"/></svg>Chat</button>
+      <button class="nav-item" data-view="voices"><svg class="ic"><use href="#i-wave"/></svg>Voices</button>
+      <button class="nav-item" data-view="read"><svg class="ic"><use href="#i-book"/></svg>Read aloud</button>
+      <button class="nav-item" data-view="scenes"><svg class="ic"><use href="#i-scene"/></svg>Scenes</button>
+    </nav>
+
+    <div class="side-chat">
+      <button id="newChatBtn" class="btn primary wide"><svg class="ic"><use href="#i-plus"/></svg>New chat</button>
+      <div class="side-heading">Recent chats</div>
+      <div id="convList" class="conv-list"></div>
+    </div>
+    <div class="side-fill"></div>
+
+    <div class="side-foot">
+      <button class="side-link" data-open="personaDialog"><svg class="ic"><use href="#i-persona"/></svg>Personalities</button>
+      <button class="side-link" data-open="memoriesDialog"><svg class="ic"><use href="#i-memory"/></svg>Memories</button>
+      <button class="side-link" data-open="docsDialog"><svg class="ic"><use href="#i-doc"/></svg>Documents</button>
+      <button class="side-link" data-open="storageDialog"><svg class="ic"><use href="#i-disk"/></svg>Storage</button>
+      <div class="mode" role="radiogroup" aria-label="Voice mode">
+        <div class="mode-label"><svg class="ic"><use href="#i-gauge"/></svg>Voice mode</div>
+        <div class="seg">
+          <button type="button" role="radio" data-quality="high" title="Your personality's model + the best voice. Swaps models on the graphics card, so speech starts a little later.">High quality</button>
+          <button type="button" role="radio" data-quality="fast" title="A smaller chat model and voice that both stay loaded, so speech starts sooner.">Fast</button>
+        </div>
+      </div>
+      <div id="status" class="status"></div>
+    </div>
+  </aside>
+
+  <!-- ============================================================ CHAT -->
+  <main class="view chat" data-view="chat">
+    <header class="chat-header">
+      <div class="who">
+        <span id="avatar" class="avatar"></span>
+        <div class="who-text">
+          <select id="personaSelect" class="persona-select" aria-label="Personality"></select>
+          <div id="personaTagline" class="who-tagline"></div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <label class="pill-toggle" title="Search your documents folder for every message">
+          <input type="checkbox" id="useDocs"><span><svg class="ic"><use href="#i-doc"/></svg>Docs</span>
+        </label>
+        <button id="speakToggle" class="icon-btn lg" type="button" title="Speak replies out loud"><svg class="ic"><use href="#i-mute"/></svg></button>
+        <button id="faceToggle" class="icon-btn lg" type="button" title="Hide the face panel"><svg class="ic"><use href="#i-panel"/></svg></button>
+      </div>
+    </header>
+
+    <div id="messages" class="messages"></div>
+
+    <form id="composer" class="composer">
+      <div class="composer-box">
+        <textarea id="input" rows="1" placeholder="Message…" autocomplete="off"></textarea>
+        <button type="submit" id="sendBtn" class="send" title="Send (Enter)"><svg class="ic"><use href="#i-send"/></svg></button>
+      </div>
+      <div id="modelBadge" class="composer-meta"></div>
+    </form>
+  </main>
+
+  <aside id="companion" class="companion" aria-label="Companion">
+    <div class="stage">
+      <canvas id="ring" class="ring" width="320" height="320" aria-hidden="true"></canvas>
+      <div id="portrait" class="portrait"></div>
+      <div id="moodBadge" class="mood-badge" aria-hidden="true"></div>
+      <div class="thought" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div id="fx" class="fx" aria-hidden="true"></div>
+    </div>
+    <div id="compName" class="comp-name"></div>
+    <div id="compTagline" class="comp-tagline"></div>
+    <div class="comp-status" aria-live="polite"><span class="presence"></span><span id="compStatus">online</span></div>
+    <div id="compVoice" class="comp-voice"></div>
+  </aside>
+
+  <!-- ============================================================ VOICES -->
+  <section class="view page" data-view="voices" hidden>
+    <header class="page-head">
+      <h1>Voices</h1>
+      <p>Design a voice from a description or record one, then give it to a personality or use it in Read aloud and Scenes.</p>
+    </header>
+    <div class="voices-grid">
+      <div class="card create">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="design" role="tab"><svg class="ic"><use href="#i-spark"/></svg>Describe</button>
+          <button class="tab" data-tab="record" role="tab"><svg class="ic"><use href="#i-mic"/></svg>Record or upload</button>
+        </div>
+        <div class="wave-stage"><canvas id="createWave" aria-hidden="true"></canvas><div id="createEmpty" class="wave-empty">Your new voice will appear here</div></div>
+        <div id="createPlayer" class="player-slot"></div>
+
+        <form id="designForm" class="tab-panel" data-panel="design">
+          <label>Describe the voice<textarea id="dDesc" rows="3" required placeholder="Age, gender, texture (raspy, breathy, deep), pace, energy, mood…"></textarea></label>
+          <div id="dIdeas" class="chips"></div>
+          <label>Sample sentence <span class="hint">1–2 sentences, about 10 seconds. It becomes the voice's reference.</span>
+            <textarea id="dText" rows="2" required>Hi there! It's so good to hear from you. Tell me everything that happened today.</textarea></label>
+          <div class="row">
+            <label class="grow">Language<select id="dLang"></select></label>
+            <button class="btn primary" id="dCreate" type="submit"><svg class="ic"><use href="#i-spark"/></svg>Create voice</button>
+          </div>
+        </form>
+
+        <form id="recordForm" class="tab-panel" data-panel="record" hidden>
+          <p class="hint">Record 10–15 seconds of one person speaking clearly in a quiet room, or upload a WAV, MP3, FLAC or OGG file. Only clone voices you have permission to use.</p>
+          <div class="row wrap">
+            <button class="btn" type="button" id="recBtn"><svg class="ic"><use href="#i-mic"/></svg><span>Record</span></button>
+            <label class="btn file-btn"><svg class="ic"><use href="#i-upload"/></svg>Upload file<input id="recFile" type="file" accept="audio/*" hidden></label>
+            <span id="recInfo" class="hint grow"></span>
+          </div>
+          <label>Exactly what is said in the clip<textarea id="rText" rows="2" placeholder="Type every word, including any um's"></textarea></label>
+          <label class="check"><input type="checkbox" id="rNoText"> I don't have the transcript (lower quality)</label>
+          <label>Language<select id="rLang"></select></label>
+        </form>
+
+        <div class="save-row">
+          <input id="saveName" placeholder="Name this voice, e.g. Mia" aria-label="Voice name">
+          <label class="check small"><input type="checkbox" id="saveReplace"> Replace</label>
+          <button class="btn primary" id="saveVoice" disabled><svg class="ic"><use href="#i-check"/></svg>Save voice</button>
+        </div>
+        <div id="createStatus" class="status-line"></div>
+      </div>
+
+      <div class="library">
+        <div class="library-head"><h2>Your voices</h2><span id="voiceCount" class="hint"></span></div>
+        <div id="voiceList" class="voice-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ READ ALOUD -->
+  <section class="view page" data-view="read" hidden>
+    <header class="page-head">
+      <h1>Read aloud</h1>
+      <p>Paste any amount of text. It's read in one voice and saved as a single audio file.</p>
+    </header>
+    <div class="work-grid">
+      <div class="card">
+        <textarea id="readText" class="script" placeholder="Paste your script here…"></textarea>
+        <div class="row wrap">
+          <label class="btn ghost file-btn"><svg class="ic"><use href="#i-upload"/></svg>Load .txt<input id="readFile" type="file" accept=".txt,text/plain" hidden></label>
+          <span id="readCount" class="hint grow"></span>
+        </div>
+      </div>
+      <div class="card side">
+        <label>Voice<select id="readVoice"></select></label>
+        <label>Language<select id="readLang"></select></label>
+        <label>Pause between sentences <output id="readSpOut"></output><input type="range" id="readSp" min="0" max="1.5" step="0.05" value="0.25"></label>
+        <label>Pause between paragraphs <output id="readPpOut"></output><input type="range" id="readPp" min="0" max="3" step="0.1" value="0.7"></label>
+        <button class="btn primary wide" id="readGo"><svg class="ic"><use href="#i-play"/></svg>Read it</button>
+        <div class="progress" id="readProg" hidden><div></div></div>
+        <div id="readStatus" class="status-line"></div>
+        <div id="readPlayer" class="player-slot"></div>
+      </div>
+    </div>
+    <div class="recent"><div class="recent-head"><h2>Recent readings</h2><button class="btn ghost sm" data-purge="scripts"><svg class="ic"><use href="#i-trash"/></svg>Delete all</button></div><div id="readRecent" class="recent-list"></div></div>
+  </section>
+
+  <!-- ============================================================ SCENES -->
+  <section class="view page" data-view="scenes" hidden>
+    <header class="page-head">
+      <h1>Scenes</h1>
+      <p>Write one line per turn as <b>Name: what they say</b>, give each character a voice, and get the whole conversation as one audio file.</p>
+    </header>
+    <div class="work-grid">
+      <div class="card">
+        <textarea id="sceneText" class="script">Mia: Grandpa! You'll never guess what I found in the attic.
+Grandpa: Let me guess. My old fishing hat?
+Mia: No! A box of letters. They're from Grandma.
+Narrator: The old man went quiet for a long moment.
+Grandpa: Well now. I haven't seen those in fifty years.</textarea>
+        <p class="hint">Lines without a name continue the previous speaker. Emotion comes from the words; [notes] and a (direction) at the start of a line are skipped. Tip: save mood versions like "Mia angry" and write <b>Mia angry:</b> to switch.</p>
+      </div>
+      <div class="card side">
+        <button class="btn wide" id="sceneFind"><svg class="ic"><use href="#i-scene"/></svg>Find characters</button>
+        <div id="castList" class="cast"></div>
+        <label>Language<select id="sceneLang"></select></label>
+        <label>Pause between lines <output id="scenePauseOut"></output><input type="range" id="scenePause" min="0" max="2" step="0.05" value="0.45"></label>
+        <button class="btn primary wide" id="sceneGo" disabled><svg class="ic"><use href="#i-play"/></svg>Perform</button>
+        <div class="progress" id="sceneProg" hidden><div></div></div>
+        <div id="sceneStatus" class="status-line"></div>
+        <div id="scenePlayer" class="player-slot"></div>
+      </div>
+    </div>
+    <div class="recent"><div class="recent-head"><h2>Recent scenes</h2><button class="btn ghost sm" data-purge="conversations"><svg class="ic"><use href="#i-trash"/></svg>Delete all</button></div><div id="sceneRecent" class="recent-list"></div></div>
+  </section>
+</div>
+
+<!-- Personalities -->
+<dialog id="personaDialog" class="dialog wide">
+  <div class="dialog-head">
+    <h2>Personalities</h2>
+    <button class="icon-btn" data-close title="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="persona-editor">
+    <div class="persona-list">
+      <div id="personaList"></div>
+      <button id="newPersonaBtn" class="btn ghost wide"><svg class="ic"><use href="#i-plus"/></svg>New personality</button>
+    </div>
+    <form id="personaForm" class="persona-form">
+      <div class="row">
+        <label class="grow">Name<input name="name" required></label>
+        <label class="grow">Tagline<input name="tagline" placeholder="One line shown under the name"></label>
+      </div>
+
+      <fieldset id="voiceSet">
+        <legend>Voice</legend>
+        <div class="row wrap">
+          <label class="grow">Speaks with<select id="pVoice"></select></label>
+          <button type="button" class="btn" id="pVoicePlay"><svg class="ic"><use href="#i-play"/></svg>Listen</button>
+          <button type="button" class="btn" id="pVoiceNew"><svg class="ic"><use href="#i-spark"/></svg>Design a new voice</button>
+        </div>
+        <div id="pDesign" class="p-design" hidden>
+          <label>Describe their voice<textarea id="pdDesc" rows="2"></textarea></label>
+          <label>Sample sentence<textarea id="pdText" rows="2"></textarea></label>
+          <div class="row wrap">
+            <button type="button" class="btn primary" id="pdCreate"><svg class="ic"><use href="#i-spark"/></svg>Create</button>
+            <button type="button" class="btn" id="pdUse" disabled><svg class="ic"><use href="#i-check"/></svg>Use this voice</button>
+            <span id="pdStatus" class="hint grow"></span>
+          </div>
+          <div id="pdPlayer" class="player-slot"></div>
+        </div>
+        <p class="hint">Turn on the speaker button in the chat to hear replies. Record voices or browse all of them in <b>Voices</b>.</p>
+      </fieldset>
+
+      <fieldset id="appearance">
+        <legend>Appearance</legend>
+        <div class="look-editor">
+          <div class="look-side">
+            <button type="button" id="lookPreview" class="look-preview" title="Click to try out expressions"></button>
+            <span id="lookMood" class="hint drawn">click to try expressions</span>
+          </div>
+          <div class="look-controls">
+            <label class="drawn">Skin<input type="color" data-look="skin" list="pal-skin"></label>
+            <label class="drawn">Hair<input type="color" data-look="hair" list="pal-hair"></label>
+            <label class="drawn">Hairstyle<select data-look="hair_style"></select></label>
+            <label class="drawn">Eyes<input type="color" data-look="eyes" list="pal-eyes"></label>
+            <label class="drawn">Outfit<input type="color" data-look="outfit" list="pal-outfit"></label>
+            <label class="drawn">Background<input type="color" data-look="background" list="pal-background"></label>
+            <label class="drawn">Extra<select data-look="accessory"></select></label>
+            <label title="Shown in the personality menu">Menu emoji<input name="avatar" maxlength="4"></label>
+            <button type="button" id="lookRandom" class="btn ghost drawn"><svg class="ic"><use href="#i-dice"/></svg>Surprise me</button>
+            <div class="pic-only frame-sliders">
+              <label>Left / right<input type="range" data-frame="x" min="0" max="100" step="0.5"></label>
+              <label>Up / down<input type="range" data-frame="y" min="0" max="100" step="0.5"></label>
+              <label>Zoom<input type="range" data-frame="zoom" min="1" max="8" step="0.05"></label>
+            </div>
+            <div class="pic-buttons">
+              <label id="picLabel" class="btn ghost file-btn"><svg class="ic"><use href="#i-image"/></svg><span>Use a picture…</span><input id="picUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+              <button type="button" id="picRemove" class="btn ghost" hidden>Remove picture</button>
+            </div>
+          </div>
+        </div>
+        <div id="lookPalettes" hidden></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Temperament</legend>
+        <div id="traitSliders" class="traits"></div>
+      </fieldset>
+
+      <label>Personality<textarea name="personality" rows="4" placeholder="Who they are, what they care about, how they see the world…"></textarea></label>
+      <label>How they talk<textarea name="speaking_style" rows="3" placeholder="Slang? Emoji? Short texts or long messages? Pet phrases?"></textarea></label>
+      <label>Backstory<textarea name="backstory" rows="3" placeholder="Age, job, hometown, hobbies, pets… optional"></textarea></label>
+      <label>Extra instructions<textarea name="extra_instructions" rows="2" placeholder="Anything else they should always do or never do"></textarea></label>
+
+      <fieldset>
+        <legend>Brain</legend>
+        <div class="row">
+          <label class="grow">Model<select name="model" id="modelSelect"></select></label>
+          <label class="grow">Memory window (context)
+            <select name="context_length">
+              <option value="4096">4K tokens</option>
+              <option value="8192">8K tokens</option>
+              <option value="16384">16K tokens</option>
+              <option value="32768">32K tokens (slower)</option>
+            </select>
+          </label>
+        </div>
+        <label>Creativity <output id="tempValue"></output>
+          <input type="range" name="temperature" min="0" max="1.5" step="0.05">
+        </label>
+        <label class="check"><input type="checkbox" name="human_like"> Talk like a real person (no lists, no assistant-speak)</label>
+        <label class="check"><input type="checkbox" name="think"> Think before answering (smarter, slower; good for coding)</label>
+        <label class="check"><input type="checkbox" name="auto_documents"> Always check my documents for every message</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Abilities</legend>
+        <div id="toolChecks" class="tool-checks"></div>
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="button" id="deletePersonaBtn" class="btn danger"><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
+        <span id="personaSaved" class="hint"></span>
+        <button type="submit" class="btn primary"><svg class="ic"><use href="#i-check"/></svg>Save</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Memories -->
+<dialog id="memoriesDialog" class="dialog">
+  <div class="dialog-head">
+    <h2>Memories</h2>
+    <button class="icon-btn" data-close title="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+  </div>
+  <p class="hint">Facts about you that every personality remembers. They add these on their own as you chat. You can also add, edit or delete them here.</p>
+  <form id="memoryForm" class="row">
+    <input id="memoryInput" class="grow" placeholder="e.g. My name is Sam and I live in Ohio">
+    <button class="btn primary">Add</button>
+  </form>
+  <ul id="memoryList" class="item-list"></ul>
+</dialog>
+
+<!-- Documents -->
+<dialog id="docsDialog" class="dialog">
+  <div class="dialog-head">
+    <h2>Documents</h2>
+    <button class="icon-btn" data-close title="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+  </div>
+  <p class="hint">Files here can be searched by meaning. Supported: PDF, Word (.docx), text, Markdown, CSV and code. You can also drop files straight into <code id="docsPath"></code> and click <b>Re-scan</b>.</p>
+  <div class="row">
+    <label class="btn primary file-btn"><svg class="ic"><use href="#i-upload"/></svg>Upload files<input id="docUpload" type="file" multiple hidden></label>
+    <button id="reindexBtn" class="btn ghost"><svg class="ic"><use href="#i-retry"/></svg>Re-scan folder</button>
+    <span id="docsStatus" class="hint grow"></span>
+  </div>
+  <ul id="docList" class="item-list"></ul>
+</dialog>
+
+<!-- Storage: generated audio -->
+<dialog id="storageDialog" class="dialog">
+  <div class="dialog-head">
+    <h2>Storage</h2>
+    <button class="icon-btn" data-close title="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+  </div>
+  <p class="hint">Audio AI Studio has made. Delete single files or a whole group. Your saved voices, chats and memories are never touched here.</p>
+  <div id="storageList" class="storage-list"></div>
+  <div class="row storage-foot">
+    <span id="storageStatus" class="hint grow"></span>
+    <button id="purgeAllBtn" class="btn danger"><svg class="ic"><use href="#i-trash"/></svg>Delete everything</button>
+  </div>
+</dialog>
+
+<script src="/avatar.js"></script>
+<script src="/app.js"></script>
+<script src="/voice.js"></script>
+</body>
+</html>

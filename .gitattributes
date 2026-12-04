@@ -1,0 +1,6 @@
+* text=auto
+# Windows batch files must keep CRLF line endings or labels/goto break
+*.bat text eol=crlf
+*.wav binary
+*.ttf binary
+*.png binary
