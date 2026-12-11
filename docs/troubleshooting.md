@@ -4,9 +4,24 @@
 `torch_dtype is deprecated`, `Could not infer sample rate … defaulting to 24000 Hz`, and on Windows
 `ConnectionResetError: [WinError 10054]` when a browser tab closes. None of them affect anything.
 
+**Setup stopped**: it prints the reason in red; a log is in `cache\setup_log.txt` (pip and download progress only
+show in the window). Fix it and run `setup.bat` again: finished steps are skipped.
+- *"No NVIDIA graphics driver found"* / *"PyTorch cannot use the GPU"*: install or update the NVIDIA driver.
+- *checksum mismatch*: the download was cut off or changed; run setup again (it downloads the file again).
+- *"Windows protected your PC"* when double-clicking: **More info → Run anyway** (files from a downloaded zip carry
+  an "internet" mark; setup removes it from AI Studio's own .bat/.ps1 files).
+- Setup doesn't need an installed Python (older versions did and stopped with "Python not found"): it downloads its
+  own into `runtime\python`. If a `.venv` stops working (e.g. the folder was moved), setup rebuilds it.
+
 **"Ollama isn't running"**: `start.bat` starts the Ollama app by itself (via `_ollama.bat`) and waits up to 40 s for it.
 If it still says this, start Ollama from the Start menu, then reload the page.
 When you close AI Studio, Ollama closes too if start.bat started it; if you opened Ollama yourself first, it stays open.
+
+**Pictures: "The picture engine (ComfyUI) stopped while starting"**: the message ends with the last lines of
+`cache\comfy_images.log`. "Another program already uses port 8190": something else listens there; close it or set
+`comfy_port` in config.yaml. Pictures are slow or the PC stutters: another app (a game, a 3D program) is using the graphics
+card; FLUX needs most of its 12 GB. The engine closes itself after 5 minutes without use (button "Close it now" on
+the Images page).
 
 **Ollama didn't close with AI Studio**: it only closes Ollama that `start.bat` started. If Ollama was already open
 (Start menu, tray), it is left running on purpose. Details of what happened: `cache\ollama_watch.log`.
@@ -29,6 +44,12 @@ right, then save it. For recordings, the transcript must match exactly what is s
 (`.venv\Scripts\python.exe -m pip install transformers==5.15.1`).
 
 **PyTorch says no GPU**: a CPU-only torch was installed. Reinstall with
-`.venv\Scripts\python.exe -m pip install --force-reinstall torch torchaudio --index-url https://download.pytorch.org/whl/cu128`.
+`.venv\Scripts\python.exe -m pip install --force-reinstall torch==2.11.0+cu128 torchaudio==2.11.0+cu128 --index-url https://download.pytorch.org/whl/cu128`.
 
 **Port 8765 in use**: change `port:` in `config.yaml`.
+
+**Football page says "ffmpeg is missing"**: put an ffmpeg build in `tools\ffmpeg\bin` (`ffmpeg.exe` + `ffprobe.exe`,
+e.g. the gyan.dev "release essentials" zip) or set `ffmpeg_dir:` in `config.yaml`.
+
+**A clip says "Making a preview…" for a long time**: previews are made one at a time at below-normal priority (a few
+seconds per clip). "Look for new clips" restarts the job; a clip that ffmpeg can't read shows its problem instead.

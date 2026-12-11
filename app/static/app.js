@@ -133,13 +133,15 @@ function scrollToBottom(force = false) {
 
 // ------------------------------------------------------------------ views
 function showView(name) {
-  if (!["chat", "voices", "read", "scenes"].includes(name)) name = "chat";
+  if (!["chat", "voices", "read", "scenes", "images", "football"].includes(name)) name = "chat";
   state.view = name;
   $$(".view").forEach(v => (v.hidden = v.dataset.view !== name));
   $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === name));
   $("#app").classList.toggle("on-chat", name === "chat");
   if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
   if (window.VoiceUI) VoiceUI.onShow(name);
+  if (window.ImageUI) ImageUI.onShow(name);
+  if (window.FootballUI) FootballUI.onShow(name);
   if (name === "chat") $("#input").focus();
 }
 $$(".nav-item").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
@@ -159,7 +161,7 @@ function miniFace(p) {  // static face for message rows, lists, etc.
 const TOOL_STATUS = {
   search_documents: "looking through your documents…", read_file: "reading a file…", write_file: "writing a file…",
   list_workspace: "looking at your files…", calculator: "doing the math…", current_datetime: "checking the time…",
-  remember: "making a note…",
+  remember: "making a note…", generate_image: "making a picture…",
 };
 
 const companion = {
@@ -330,10 +332,18 @@ $("#newChatBtn").addEventListener("click", newChat);
 $("#personaSelect").addEventListener("change", e => { state.personaId = e.target.value; newChat(); });
 
 // ------------------------------------------------------------------ messages
+const PIC_URL = /\/api\/images\/file\/[\w-]+\.png/;
+
 function extrasHTML(meta) {
   if (!meta) return "";
-  const chips = [];
+  const chips = [], pics = [];
   for (const t of meta.tools || []) {
+    if (t.name === "generate_image") {
+      const url = (String(t.result || "").match(PIC_URL) || [])[0];
+      if (url) pics.push(`<a class="gen-pic" href="${url}" target="_blank" rel="noopener" title="${esc(t.args.description || "")}"><img src="${url}" alt="picture" loading="lazy"></a>`);
+      else chips.push(`<span class="chip bad" title="${esc(t.result || "")}">picture failed</span>`);
+      continue;
+    }
     const label = t.name === "remember" ? `remembered: ${t.args.fact || ""}`
       : t.name === "search_documents" ? `searched: ${t.args.query || ""}`
       : t.name === "write_file" ? `wrote ${t.args.path || ""}`
@@ -342,7 +352,8 @@ function extrasHTML(meta) {
     chips.push(`<span class="chip" title="${esc(t.result || "")}">${esc(label)}</span>`);
   }
   if (meta.sources && meta.sources.length) chips.push(`<span class="chip">sources: ${esc(meta.sources.join(", "))}</span>`);
-  return chips.length ? `<div class="extras">${chips.join("")}</div>` : "";
+  return (pics.length ? `<div class="gen-pics">${pics.join("")}</div>` : "")
+    + (chips.length ? `<div class="extras">${chips.join("")}</div>` : "");
 }
 
 function thoughtsHTML(text, open = false) {
@@ -491,7 +502,14 @@ async function send({ regenerate = false } = {}) {
         if (++moodCheck % 12 === 0) companion.mood(detectMood(reply.content));
       }
       else if (ev.type === "thinking") { reply.meta.thinking += ev.text; schedule(); }
-      else if (ev.type === "tool") { reply.meta.tools.push(ev); schedule(); companion.set("thinking", TOOL_STATUS[ev.name]); }
+      else if (ev.type === "tool_start") {
+        companion.set("thinking", TOOL_STATUS[ev.name]);
+        if (ev.name === "generate_image") setStatus("Making a picture… (about a minute)", "busy");
+      }
+      else if (ev.type === "tool") {
+        reply.meta.tools.push(ev); schedule(); companion.set("thinking", TOOL_STATUS[ev.name]);
+        if (ev.name === "generate_image") setStatus("");
+      }
       else if (ev.type === "sources") { reply.meta.sources = ev.docs; schedule(); }
       else if (ev.type === "text_done") { finalizeText(); }
       else if (ev.type === "audio") { Speech.enqueue(ev.url); }

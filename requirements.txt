@@ -14,3 +14,6 @@ pypdf>=5.0
 python-docx>=1.1
 numpy>=1.26
 psutil>=5.9
+# Pictures (websocket progress) and Football reels (cards, captions)
+websockets>=12
+pillow>=10

@@ -5,7 +5,7 @@ import math
 import operator
 from datetime import datetime
 
-from . import documents, store
+from . import documents, images, store
 from .config import WORKSPACE_DIR
 
 
@@ -162,6 +162,15 @@ TOOLS = {
             {"path": {"type": "string", "description": "Path relative to the workspace folder."},
              "content": {"type": "string", "description": "Full file contents."}}, ["path", "content"]),
         write_file, "Create/overwrite files in the workspace folder"),
+    "generate_image": (
+        _fn("generate_image", "Make a picture from a detailed English description and show it to the user in the "
+            "chat. Takes about a minute. Only when the user asks for a picture, image, drawing or reference.",
+            {"description": {"type": "string", "description": "Detailed visual description: subject, clothing and "
+                             "details, pose, setting, lighting, framing, style."},
+             "shape": {"type": "string", "enum": ["square", "portrait", "landscape", "wide"],
+                       "description": "portrait for a standing person, landscape/wide for scenes, else square."}},
+            ["description"]),
+        lambda **kw: images.chat_tool(**kw), "Make pictures (FLUX, about a minute each; personal use only)"),
 }
 
 

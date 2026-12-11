@@ -21,12 +21,12 @@ $env:AI_STUDIO_DATA_DIR = "$scratch\data"; $env:AI_STUDIO_PERSONA_DIR = "$scratc
 $env:AI_STUDIO_VOICES_DIR = "$scratch\voices"; $env:AI_STUDIO_OUTPUTS_DIR = "$scratch\outputs"; $env:AI_STUDIO_SPEECH_DIR = "$scratch\speech"
 $env:HF_HOME = "$root\cache\hf"; $env:TEMP = "$root\cache\tmp"; $env:TMP = $env:TEMP; $env:PYTHONIOENCODING = 'utf-8'
 $py = "$root\.venv\Scripts\python.exe"
-$code = "import runpy; from app.config import CONFIG; CONFIG['open_browser']=False; CONFIG['port']=8799; runpy.run_module('app', run_name='__main__')"
+$code = "import runpy; from app.config import CONFIG; CONFIG['open_browser']=False; CONFIG['port']=8799; CONFIG['comfy_port']=8191; runpy.run_module('app', run_name='__main__')"
 $srv = Start-Process $py -ArgumentList '-c', "`"$code`"" -WorkingDirectory $root -PassThru -WindowStyle Hidden `
     -RedirectStandardOutput "$scratch\server.out" -RedirectStandardError "$scratch\server.err"
 try {
     $ok = $false
-    for ($i = 0; $i -lt 60 -and -not $ok; $i++) { Start-Sleep 1; try { $null = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8799/api/meta -TimeoutSec 2; $ok = $true } catch {} }
+    for ($i = 0; $i -lt 60 -and -not $ok; $i++) { Start-Sleep 1; try { $null = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8799/ -TimeoutSec 5; $ok = $true } catch {} }
     if (-not $ok) { Get-Content "$scratch\server.err" -Tail 30; throw "server did not start" }
     $runner = if ($Python) { $Python } else { $py }; & $runner "$root\tests\$Test" http://127.0.0.1:8799
 } finally {

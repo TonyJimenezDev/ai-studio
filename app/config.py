@@ -35,6 +35,14 @@ DEFAULTS = {
     "doc_min_score": 0.55,
     # Voice
     "fast_chat_model": "qwen3:8b",   # chat model used in Fast voice mode (stays loaded next to the small voice model)
+    # Pictures (app/images.py): AI Studio's own ComfyUI in comfy/, started when needed
+    "comfy_port": 8190,              # not 8188, so it never collides with a ComfyUI started by hand
+    "image_idle_minutes": 5,         # close the picture engine after this long without use
+    "image_max_ram_gb": 20,          # restart it when its RAM grows past this
+    "image_prompt_model": "",        # model for "Improve description"; empty = the default personality's model
+    "comfy_extra_args": [],          # extra ComfyUI command-line options, e.g. ["--reserve-vram", "1.5"]
+    # Football page (app/football.py)
+    "ffmpeg_dir": "",                # folder with ffmpeg.exe + ffprobe.exe; empty = tools/ffmpeg/bin, then PATH
 }
 
 # Options the UI can change; saved in data/settings.json

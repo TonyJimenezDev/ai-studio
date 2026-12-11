@@ -12,6 +12,9 @@ documents/
 workspace/
 outputs/
 
+# 3D pipeline (local only): ComfyUI with its own Python, node packs, models and Blender
+comfy/
+
 # Private notes for Claude Code
 CLAUDE.md
 AGENTS.md
@@ -20,3 +23,12 @@ notes/
 
 __pycache__/
 *.pyc
+
+# Local tools (ffmpeg for Football Studio; downloaded, not committed)
+tools/
+
+# Private Python that setup.bat downloads (python.org's NuGet package)
+runtime/
+
+# Private agent skills
+.agents/

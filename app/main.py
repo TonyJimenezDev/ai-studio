@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import documents, memory, personas, store, tools
+from . import documents, football, images, memory, personas, store, tools
 from . import ollama_client as ollama
 from .config import CONFIG, DOCS_DIR, SPEECH_DIR, STATIC_DIR, WORKSPACE_DIR, get_settings
 from .voice import engine, gpu
@@ -40,10 +40,14 @@ async def lifespan(app):
     asyncio.create_task(_bg_index())
     await asyncio.to_thread(_clean_speech_cache)
     yield
+    football.shutdown()                          # stop preparing film previews
+    await asyncio.to_thread(images.shutdown)     # close the picture engine (ComfyUI) if AI Studio started it
 
 
 app = FastAPI(title="AI Studio", lifespan=lifespan)
 app.include_router(voice_router)
+app.include_router(images.router)
+app.include_router(football.router)
 
 
 class UIFiles(StaticFiles):
@@ -280,6 +284,16 @@ async def chat(req: ChatRequest):
                             args = json.loads(args)
                         except json.JSONDecodeError:
                             args = {}
+                    if name in tool_names:
+                        yield ev(type="tool_start", name=name)
+                    if name == "generate_image" and worker is not None:
+                        # Fast mode: let the small voice finish what it was given before the picture takes the card
+                        until = time.time() + 120
+                        while not await asyncio.to_thread(worker.wait_idle, 0.3) and time.time() < until:
+                            for line in drain_speech():   # keep the voice playing while we wait
+                                yield line
+                        for line in drain_speech():
+                            yield line
                     result = await tools.execute(name, args, tool_names)
                     entry = {"name": name, "args": args, "result": result[:400]}
                     state["tools"].append(entry)

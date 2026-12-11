@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from .. import personas
+from .. import images, personas
 from ..config import OUTPUTS_DIR, SPEECH_DIR, get_settings, save_settings
 from . import engine, gpu
 
@@ -341,7 +341,7 @@ def delete_output(path: str):
 
 # ----------------------------------------------------------------------------- storage: sizes & clearing
 STORAGE_KINDS = {"scripts": "Read aloud", "conversations": "Scenes", "designs": "Voice design previews",
-                 "other": "Other audio", "speech": "Spoken chat replies"}
+                 "other": "Other audio", "speech": "Spoken chat replies", "images": "Pictures"}
 
 
 def _speech_dirs() -> list[Path]:
@@ -355,6 +355,8 @@ def storage():
         if key == "speech":
             dirs = _speech_dirs()
             cats.append({"key": key, "label": label, "count": len(dirs), "bytes": _size(dirs)})
+        elif key == "images":
+            cats.append({"key": key, "label": label, **images.storage_info()})
         else:
             wavs = _output_wavs(key)
             cats.append({"key": key, "label": label, "count": len(wavs),
@@ -378,6 +380,9 @@ def purge(body: PurgeBody):
     try:
         freed = 0
         for k in keys:
+            if k == "images":
+                freed += images.purge_all()
+                continue
             paths = _speech_dirs() if k == "speech" else [x for w in _output_wavs(k) for x in _companions(w)]
             freed += _size(paths)
             _remove(paths)

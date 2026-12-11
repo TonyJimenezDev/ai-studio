@@ -382,3 +382,123 @@ legend { font: 620 15px/1 var(--display); padding: 0 6px; }
 .store-items .recent-item { background: var(--bg); }
 .store-note { padding: 0 14px 10px; font-size: 13px; color: var(--muted); }
 .storage-foot { margin-top: 14px; }
+
+/* ------------------------------------------------------------------ Images page + pictures in chat */
+.seg.three { grid-template-columns: repeat(3, 1fr); }
+.seg.four { grid-template-columns: repeat(4, 1fr); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 13.5px; font-weight: 560; }
+.img-prompt { min-height: 150px; resize: vertical; }
+.img-addons { display: flex; flex-direction: column; gap: 6px; }
+.img-more summary { cursor: pointer; user-select: none; color: var(--muted); font-size: 13.5px; font-weight: 520; }
+.img-more[open] { display: flex; flex-direction: column; gap: 12px; }
+.img-more[open] summary { margin-bottom: 2px; }
+.img-engine { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.img-grid > .hint { grid-column: 1 / -1; }
+.img-tile { aspect-ratio: 1; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); cursor: pointer; display: block; }
+.img-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
+.img-tile:hover img { transform: scale(1.04); }
+.img-tile.pending { cursor: default; display: grid; place-items: center; color: var(--muted); font-size: 13px; background: linear-gradient(110deg, var(--surface) 30%, var(--raised) 50%, var(--surface) 70%); background-size: 250% 100%; animation: img-shimmer 1.6s linear infinite; }
+.img-tile.pending span { display: inline-flex; align-items: center; gap: 6px; }
+@keyframes img-shimmer { to { background-position: -150% 0; } }
+.img-viewer { width: min(1180px, 96vw); }
+.iv-body { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr); gap: 18px; align-items: start; }
+.iv-body img { width: 100%; max-height: 74vh; object-fit: contain; border-radius: 12px; background: var(--raised); display: block; }
+.iv-side { display: flex; flex-direction: column; gap: 12px; }
+.iv-prompt { font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; max-height: 40vh; overflow-y: auto; }
+.iv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.iv-actions a.btn { text-decoration: none; color: inherit; }
+.gen-pics { display: flex; flex-wrap: wrap; gap: 8px; }
+.gen-pic img { max-width: min(380px, 100%); max-height: 420px; border-radius: 14px; border: 1px solid var(--line); display: block; }
+.chip.bad { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+@media (max-width: 760px) {
+  .iv-body { grid-template-columns: minmax(0, 1fr); }
+  .seg.four { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .img-tile.pending { animation: none; } .img-tile:hover img { transform: none; } }
+
+/* ---------- football (film review) */
+.fb-page .page-head, .fb-bar, .fb-grid, .fb-empty, .fb-danger { max-width: 1480px; }
+.fb-bar { margin: 0 auto 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.fb-bar select { width: auto; max-width: 360px; }
+.fb-player { display: flex; align-items: center; gap: 6px; flex: none; }
+.fb-player .hint { flex: none; }
+#fbPlayerName { width: 140px; padding: 6px 10px; }
+#fbPlayerNum { width: 58px; padding: 6px 8px; text-align: center; }
+.fb-list .seg button { white-space: nowrap; font-size: 12.5px; }
+.fb-empty { margin: 0 auto; align-items: flex-start; }
+.fb-empty h2 { font-size: 21px; font-weight: 620; }
+.fb-empty p { margin: 0; }
+.fb-grid { margin: 0 auto; display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 18px; align-items: start; }
+.fb-list { position: sticky; top: 0; max-height: calc(100vh - 150px); padding: 12px; gap: 8px; }
+.fb-clips { overflow-y: auto; display: flex; flex-direction: column; gap: 3px; margin: 0 -6px; padding: 0 6px 6px; }
+.fb-day { position: sticky; top: 0; z-index: 1; background: var(--surface); padding: 10px 2px 6px; display: flex; flex-direction: column; gap: 5px; }
+.fb-day-top { display: flex; justify-content: space-between; align-items: baseline; }
+.fb-day-date { font: 620 12.5px/1 var(--display); text-transform: uppercase; letter-spacing: .05em; }
+.fb-day input { font-size: 13px; padding: 5px 9px; }
+.fb-clip { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 10px; align-items: center; border: 1px solid transparent; background: none; border-radius: 11px; padding: 4px; text-align: left; cursor: pointer; }
+.fb-clip:hover { background: var(--raised); }
+.fb-clip.cur { background: var(--raised); border-color: var(--accent); }
+.fb-clip.skipped .fb-thumb, .fb-clip.skipped .fb-cname { opacity: .45; }
+.fb-thumb { position: relative; width: 76px; aspect-ratio: 16 / 9; border-radius: 7px; background: var(--raised) center / cover no-repeat; border: 1px solid var(--line); overflow: hidden; }
+.fb-thumb span { position: absolute; right: 3px; bottom: 3px; font-size: 10.5px; font-weight: 600; color: #fff; background: rgb(0 0 0 / .62); padding: 0 4px; border-radius: 4px; }
+.fb-ctext { display: flex; flex-direction: column; min-width: 0; }
+.fb-cname { font-size: 13.5px; font-weight: 560; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fb-cmeta { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fb-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.fb-b { font-size: 10.5px; font-weight: 650; padding: 1px 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.fb-b.in { background: var(--live-soft); color: var(--live); border-color: transparent; }
+.fb-b.reel { background: var(--accent); color: var(--accent-ink); border-color: transparent; text-transform: uppercase; letter-spacing: .04em; }
+.fb-b.stars { color: var(--accent); background: none; border: 0; padding: 0; letter-spacing: -1px; }
+.fb-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); margin: 4px 3px; }
+.fb-none { padding: 12px 4px; margin: 0; }
+.fb-review { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.fb-stage { position: relative; background: #000; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 9; max-height: calc(100vh - 380px); min-height: 220px; }
+.fb-stage video, .fb-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fb-stage video { object-fit: contain; }
+.fb-stage canvas { cursor: crosshair; }
+.fb-wait { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: #d6dade; font-size: 14px; background: #0b0c0e; }
+.fb-seek { position: relative; }
+.fb-seek input { display: block; position: relative; z-index: 1; }
+.fb-marks { position: absolute; left: 0; right: 0; top: 50%; height: 0; pointer-events: none; }
+.fb-trim { position: absolute; top: -9px; height: 18px; border-radius: 6px; background: color-mix(in srgb, var(--live) 22%, transparent); border: 1px solid var(--live); }
+.fb-spotmark { position: absolute; top: -12px; width: 3px; height: 24px; margin-left: -1px; border-radius: 2px; background: #e3b100; z-index: 2; }
+.fb-momentmark { position: absolute; top: -12px; width: 3px; height: 24px; margin-left: -1px; border-radius: 2px; background: #2fd3a6; z-index: 2; }
+.fb-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fb-play { width: 46px; padding: 4px; }
+.fb-speed { width: 150px; }
+.fb-time { font-variant-numeric: tabular-nums; font-size: 13.5px; color: var(--muted); min-width: 110px; }
+.fb-clipname { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 360px; }
+.fb-form { gap: 14px; }
+.fb-q { display: flex; flex-direction: column; gap: 6px; }
+.fb-row2 { display: flex; flex-wrap: wrap; gap: 14px 22px; }
+.seg.five { grid-template-columns: repeat(5, 1fr); }
+.fb-chips { gap: 5px; align-items: center; }
+.fb-chipgroup { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 2px 0 6px; }
+.fb-chipgroup:first-child { margin-left: 0; }
+.chips button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.fb-stars { display: flex; gap: 2px; }
+.fb-stars button { border: 0; background: none; padding: 3px; cursor: pointer; color: var(--line-strong); border-radius: 7px; }
+.fb-stars button .ic { width: 26px; height: 26px; }
+.fb-stars button.on { color: var(--accent); }
+.fb-stars button.on .ic { fill: currentColor; }
+.fb-stars button:hover { background: var(--raised); }
+.fb-marks-q { min-width: 300px; }
+.fb-markline { display: flex; align-items: center; gap: 8px; }
+.fb-sw { width: 12px; height: 12px; border-radius: 50%; border: 3px solid #e3b100; flex: none; }
+.fb-sw.moment { border-color: #2fd3a6; border-style: dashed; }
+.fb-foot { border-top: 1px solid var(--line); padding-top: 10px; }
+.fb-keys { font-size: 12px; }
+.fb-danger { margin: 22px auto 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fb-addform { display: flex; flex-direction: column; gap: 12px; }
+.fb-addform p { margin: 0; }
+@media (max-width: 1100px) {
+  .fb-grid { grid-template-columns: minmax(0, 1fr); }
+  .fb-list { position: static; max-height: 360px; }
+  .fb-stage { max-height: none; }
+}
+@media (max-width: 760px) {
+  .seg.five { grid-template-columns: repeat(3, 1fr); }
+  #fbPlayerName { width: 100px; }
+}

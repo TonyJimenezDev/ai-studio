@@ -320,6 +320,14 @@ def build_system_prompt(p: dict, memories: list[dict], doc_hits: list[dict] | No
             "You can read and write files in the user's workspace folder with your file tools. "
             "Only write files when the user asks you to."
         )
+    if "generate_image" in tool_names:
+        parts.append(
+            "You can make pictures with the `generate_image` tool. Use it only when the user asks for a picture, "
+            "image, drawing or visual reference. Write the description in English, detailed and concrete: the "
+            "subject first, then clothing/details, pose, setting, lighting, framing and style, keeping everything "
+            "the user asked for. Pick the shape that suits it (portrait for a standing person). A picture takes "
+            "about a minute and appears in the chat by itself; you can't see it, so don't describe what it shows."
+        )
     if doc_hits:
         ctx = "\n\n".join(f"[{h['doc']}]\n{h['text']}" for h in doc_hits)
         parts.append(

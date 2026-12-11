@@ -11,6 +11,12 @@ voices and audio are never touched. Run from PowerShell in the AI Studio folder.
 | `ui_test.py` | every page in light/dark, spoken chat, phone width, console errors; screenshots → `cache\shots` | Playwright |
 | `ui_flows_test.py` | design → save, microphone (fake), upload, persona voice, mode switch, High-quality speech, replay/stop | Playwright, Ollama |
 | `storage_test.py` | delete single files and whole groups, path safety, voice deletion clears personalities | Playwright |
+| `images_engine_check.py` | picture engine without the GPU (CPU ComfyUI): starts with only the GGUF add-on, workflow models found, idle close, dies with AI Studio (job object). Run directly with `.venv\Scripts\python.exe` | — |
+| `images_ui_test.py` | Images page with two fake pictures: gallery, viewer, reuse, delete, Storage, chat pictures, light/dark, phone | Playwright |
+| `images_gpu_test.py` | real pictures: cold/warm timings, VRAM peak, Stop, Improve description, picture from the chat, speech after a picture | GPU (+ Ollama for the chat parts) |
+| `football_api_test.py` | Football API on generated clips: add folder, previews (720p, fps kept, portrait), labels, duplicates, broken file, Range video, reviews + bad input, game names, rescan, forget, originals unchanged | ffmpeg (`tools/ffmpeg`) |
+| `football_ui_test.py` | Football page in **headless Edge** (Playwright's Chromium can't play H.264): add folder, playback, frame step, spotlight click + drawing, keyboard review, chips, notes, filters, light/dark | Playwright, Edge |
+| `football_reel_check.py` | reel builder on generated clips (green field + white box): spotlight on the first frame, untrimmed plays run to the clip end, key-moment ring, REPLAY tag + ring, portrait clip cropped to 16:9, length, audio. Run directly with `.venv\Scripts\python.exe` | ffmpeg |
 | `ui_readonly_real.py` | **read-only** pass over your real data (run it against a server on a spare port yourself) | Playwright |
 
 ```powershell
@@ -29,5 +35,9 @@ need it.
 **Window-close behaviour** (Ollama should close with AI Studio): launch `conhost.exe cmd /c start.bat` with
 `AI_STUDIO_NO_BROWSER=1`, wait for http://127.0.0.1:8765, post `WM_CLOSE` to that console window, then check
 `cache\ollama_watch.log`. Don't close a Windows Terminal window for this: it may hold other tabs.
+
+**Fresh install** (before publishing install changes): clone the commit into `cache\clone_test`, junction
+`models\tts` and `cache\pip` from the main folder (saves ~12 GB of downloads), run `setup.bat -Unattended` there,
+then `tests\run_api_test.ps1` from the clone. Remove the junctions with plain `rmdir` before deleting the clone.
 
 Things a test can't judge: how the voices *sound*. Listen to the joins between pieces and the voice quality yourself.

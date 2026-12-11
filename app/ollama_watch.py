@@ -5,6 +5,7 @@ however it ends (window closed, Ctrl+C, crash), then closes the Ollama app, its 
 It only touches programs inside Ollama's own install folder. What it did is written to cache/ollama_watch.log.
 
 Run:  python -m app.ollama_watch <ai-studio-pid>
+      python -m app.ollama_watch --close     (setup.bat: close the Ollama it started for pulling models)
 """
 import datetime
 import os
@@ -97,6 +98,10 @@ def main(pid: int) -> None:
 
 if __name__ == "__main__":
     try:
-        main(int(sys.argv[1]))
+        if sys.argv[1:] == ["--close"]:
+            log("setup is done with Ollama")
+            close_ollama()
+        else:
+            main(int(sys.argv[1]))
     except Exception as e:  # never die silently
         log(f"error: {e!r}")

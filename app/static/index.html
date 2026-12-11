@@ -37,6 +37,12 @@
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8.5"/></symbol>
     <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4L15.5 5.5l3 3-10 10zM13.5 7.5l3 3"/></symbol>
     <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 16a8 8 0 1 1 15 0M12 13l3.5-4"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24"><path d="M5.6 18.4c-1.9-1.9-1.5-7.3 2.3-11.1s9.2-4.2 11.1-2.3 1.5 7.3-2.3 11.1-9.2 4.2-11.1 2.3z"/><path d="M9.5 14.5l5-5M10.2 12.2l1.6 1.6M11.2 11.2l1.6 1.6M12.2 10.2l1.6 1.6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5.5L8.5 12l6.5 6.5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4.5v11M7 11l5 4.5 5-4.5M4.5 19.5h15"/></symbol>
   </defs>
 </svg>
 
@@ -52,6 +58,8 @@
       <button class="nav-item" data-view="voices"><svg class="ic"><use href="#i-wave"/></svg>Voices</button>
       <button class="nav-item" data-view="read"><svg class="ic"><use href="#i-book"/></svg>Read aloud</button>
       <button class="nav-item" data-view="scenes"><svg class="ic"><use href="#i-scene"/></svg>Scenes</button>
+      <button class="nav-item" data-view="images"><svg class="ic"><use href="#i-image"/></svg>Images</button>
+      <button class="nav-item" data-view="football"><svg class="ic"><use href="#i-ball"/></svg>Football</button>
     </nav>
 
     <div class="side-chat">
@@ -230,7 +238,183 @@ Grandpa: Well now. I haven't seen those in fifty years.</textarea>
     </div>
     <div class="recent"><div class="recent-head"><h2>Recent scenes</h2><button class="btn ghost sm" data-purge="conversations"><svg class="ic"><use href="#i-trash"/></svg>Delete all</button></div><div id="sceneRecent" class="recent-list"></div></div>
   </section>
+
+  <!-- ============================================================ IMAGES -->
+  <section class="view page" data-view="images" hidden>
+    <header class="page-head">
+      <h1>Images</h1>
+      <p>Describe a picture and it's painted right here on this computer: references, ideas, anything. Personalities with the <b>Make pictures</b> ability can make them in the chat too.</p>
+    </header>
+    <div class="work-grid">
+      <div class="card">
+        <label>Describe the picture
+          <textarea id="imgPrompt" class="img-prompt" rows="6" placeholder="e.g. A tired detective in a long grey coat under a streetlight in the rain, full body, film noir"></textarea></label>
+        <div class="row wrap">
+          <button class="btn" id="imgImprove" type="button"><svg class="ic"><use href="#i-spark"/></svg>Improve description</button>
+          <span id="imgImproveInfo" class="hint grow">Turns a few words into a detailed description. You can still edit it.</span>
+        </div>
+        <div class="img-addons">
+          <div class="hint">Add to the description:</div>
+          <div id="imgChips" class="chips"></div>
+        </div>
+        <label>Leave out <span class="hint">optional</span><input id="imgNegative" placeholder="Things you don't want, e.g. text, watermark, blurry"></label>
+      </div>
+      <div class="card side">
+        <div class="field"><div class="field-label">Shape</div><div class="seg four" id="imgSize" role="radiogroup" aria-label="Shape"></div></div>
+        <div class="field"><div class="field-label">Quality</div><div class="seg three" id="imgQuality" role="radiogroup" aria-label="Quality"></div></div>
+        <div class="field"><div class="field-label">How many</div><div class="seg four" id="imgCount" role="radiogroup" aria-label="How many"></div></div>
+        <details class="img-more"><summary>More settings</summary>
+          <label>Seed <span class="hint">the same seed and description give the same picture</span><input id="imgSeed" inputmode="numeric" placeholder="random"></label>
+          <label>Follow the description <output id="imgGuideOut"></output><input type="range" id="imgGuide" min="2" max="8" step="0.5" value="5"></label>
+        </details>
+        <button class="btn primary wide" id="imgGo"><svg class="ic"><use href="#i-image"/></svg>Make picture</button>
+        <div class="progress" id="imgProg" hidden><div></div></div>
+        <div id="imgStatus" class="status-line"></div>
+        <div class="img-engine hint"><span id="imgEngine"></span><button class="btn ghost sm" id="imgEngineStop" type="button" hidden>Close it now</button></div>
+        <p class="hint" id="imgLicence"></p>
+      </div>
+    </div>
+    <div class="recent">
+      <div class="recent-head"><h2>Your pictures</h2><span id="imgCountInfo" class="hint grow"></span><button class="btn ghost sm" data-purge="images"><svg class="ic"><use href="#i-trash"/></svg>Delete all</button></div>
+      <div id="imgGallery" class="img-grid"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ FOOTBALL -->
+  <section class="view page fb-page" data-view="football" hidden>
+    <header class="page-head fb-head">
+      <h1>Football</h1>
+      <p>Go through game film one play at a time: mark where your player is, what happened and which plays go in the highlight reel. Your video files are only read, never changed.</p>
+    </header>
+    <div class="fb-bar">
+      <select id="fbFilm" aria-label="Film"></select>
+      <button class="btn sm" id="fbAdd" type="button"><svg class="ic"><use href="#i-plus"/></svg>Add a folder</button>
+      <button class="btn ghost sm" id="fbRescan" type="button" title="Look for new or changed videos in this folder"><svg class="ic"><use href="#i-retry"/></svg>Look for new clips</button>
+      <span id="fbJob" class="hint grow" aria-live="polite"></span>
+      <div class="fb-player" title="Shown in the questions and on the spotlight">
+        <span class="hint">Player</span>
+        <input id="fbPlayerName" placeholder="Name" aria-label="Player name">
+        <span class="hint">#</span>
+        <input id="fbPlayerNum" class="num" inputmode="numeric" placeholder="00" aria-label="Jersey number">
+      </div>
+    </div>
+    <div id="fbEmpty" class="card fb-empty" hidden></div>
+    <div id="fbMain" class="fb-grid" hidden>
+      <div class="card fb-list">
+        <div class="seg four" id="fbFilter" role="radiogroup" aria-label="Show"></div>
+        <div id="fbCounts" class="hint"></div>
+        <div id="fbClips" class="fb-clips"></div>
+      </div>
+      <div class="fb-review">
+        <div class="fb-stage" id="fbStage">
+          <video id="fbVideo" playsinline preload="auto"></video>
+          <canvas id="fbSpot" title="Click on your player to put the spotlight there"></canvas>
+          <div id="fbWait" class="fb-wait" hidden></div>
+        </div>
+        <div class="fb-seek">
+          <input type="range" id="fbSeek" min="0" max="1000" value="0" step="1" aria-label="Position in the clip">
+          <div id="fbMarks" class="fb-marks" aria-hidden="true"></div>
+        </div>
+        <div class="fb-controls">
+          <button class="icon-btn" id="fbPrevClip" type="button" title="Previous clip (Up arrow)"><svg class="ic"><use href="#i-prev"/></svg></button>
+          <button class="btn sm" id="fbBack" type="button" title="One frame back (Left arrow; Shift = 1 second)">-1 frame</button>
+          <button class="btn primary sm fb-play" id="fbPlay" type="button" title="Play / pause (Space)"><svg class="ic"><use href="#i-play"/></svg></button>
+          <button class="btn sm" id="fbFwd" type="button" title="One frame forward (Right arrow; Shift = 1 second)">+1 frame</button>
+          <button class="icon-btn" id="fbNextClip" type="button" title="Next clip (Down arrow)"><svg class="ic"><use href="#i-next"/></svg></button>
+          <div class="seg three fb-speed" id="fbSpeed" role="radiogroup" aria-label="Speed"></div>
+          <span id="fbTime" class="fb-time"></span>
+          <span class="grow"></span>
+          <span id="fbClipName" class="hint fb-clipname"></span>
+        </div>
+        <div class="card fb-form">
+          <div class="fb-q">
+            <div class="field-label" id="fbPresentQ">Is your player in this play?</div>
+            <div class="seg three" id="fbPresent" role="radiogroup"></div>
+          </div>
+          <div class="fb-q">
+            <div class="field-label">Play type</div>
+            <div class="seg five" id="fbKind" role="radiogroup" aria-label="Play type"></div>
+          </div>
+          <div class="fb-q">
+            <div class="field-label">What happened <span class="hint">pick any</span></div>
+            <div id="fbPlays" class="chips fb-chips"></div>
+          </div>
+          <div class="fb-row2">
+            <div class="fb-q">
+              <div class="field-label">Rating</div>
+              <div id="fbRating" class="fb-stars" role="radiogroup" aria-label="Rating"></div>
+            </div>
+            <div class="fb-q grow">
+              <div class="field-label">Use it for</div>
+              <div class="seg three" id="fbKeep" role="radiogroup" aria-label="Use it for"></div>
+            </div>
+          </div>
+          <div class="fb-row2">
+            <div class="fb-q grow fb-marks-q">
+              <div class="field-label">Mark your player <span class="hint">pause, then click on the player in the video</span></div>
+              <div class="seg" id="fbMarkMode" role="radiogroup" aria-label="Clicking the video marks">
+                <button type="button" role="radio" data-v="spot" aria-checked="true" title="S">Spotlight · at the snap</button>
+                <button type="button" role="radio" data-v="moment" aria-checked="false" title="M">Key moment · replay</button>
+              </div>
+              <div class="fb-markline"><span class="fb-sw spot"></span><span id="fbSpotInfo" class="hint grow">Spotlight: not set</span><button class="btn ghost sm" id="fbSpotClear" type="button">Clear</button></div>
+              <div class="fb-markline"><span class="fb-sw moment"></span><span id="fbMomentInfo" class="hint grow">Key moment: not set</span><button class="btn ghost sm" id="fbMomentClear" type="button">Clear</button></div>
+            </div>
+            <div class="fb-q grow">
+              <div class="field-label">Trim <span class="hint">the part for the reel</span></div>
+              <div class="row wrap">
+                <button class="btn sm" id="fbIn" type="button" title="Start here (I)">Start <span id="fbInT" class="hint">0:00.0</span></button>
+                <button class="btn sm" id="fbOut" type="button" title="End here (O)">End <span id="fbOutT" class="hint">end</span></button>
+                <button class="btn ghost sm" id="fbTrimClear" type="button">Whole clip</button>
+              </div>
+            </div>
+          </div>
+          <label>Notes <textarea id="fbNotes" rows="3" placeholder="Where your player is and what happened, e.g. lined up at corner on the far side, blitzed and drove the tackle into the running back"></textarea></label>
+          <div class="row wrap fb-foot">
+            <span id="fbSaved" class="status-line grow"></span>
+            <span class="hint fb-keys">Space play · ←/→ frame · Shift+←/→ 1 s · ↑/↓ clip · I/O trim · S spotlight / M key moment · 1–5 rating · H reel · T training · X skip · Y/N/U in the play</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fb-danger"><button class="btn danger sm" id="fbForget" type="button" hidden><svg class="ic"><use href="#i-trash"/></svg>Forget this film</button><span class="hint">Removes the notes and previews here. Your video files stay where they are.</span></div>
+  </section>
 </div>
+
+<!-- Add a folder of football clips -->
+<dialog id="fbAddDialog" class="dialog">
+  <div class="dialog-head">
+    <h2>Add a folder of clips</h2>
+    <button class="icon-btn" data-close title="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+  </div>
+  <form id="fbAddForm" class="fb-addform" method="dialog">
+    <label>Folder <input id="fbAddFolder" placeholder="e.g. D:\Videos\Football 2026" required></label>
+    <label>Name <span class="hint">optional</span><input id="fbAddName" placeholder="e.g. Fall season"></label>
+    <p class="hint">Every video in the folder (and its subfolders) is listed. AI Studio makes small preview copies so the browser can play them; the originals are only read.</p>
+    <div class="row wrap"><span id="fbAddStatus" class="status-line grow"></span><button class="btn primary" type="submit">Add</button></div>
+  </form>
+</dialog>
+
+<!-- Picture viewer -->
+<dialog id="imgViewer" class="dialog img-viewer">
+  <div class="dialog-head">
+    <h2>Picture</h2>
+    <button class="icon-btn" data-close title="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="iv-body">
+    <a id="ivOpen" target="_blank" rel="noopener" title="Open full size in a new tab"><img id="ivImg" alt=""></a>
+    <div class="iv-side">
+      <div id="ivPrompt" class="iv-prompt"></div>
+      <div id="ivMeta" class="hint"></div>
+      <div class="iv-actions">
+        <a class="btn" id="ivDownload" download><svg class="ic"><use href="#i-download"/></svg>Download</a>
+        <button class="btn" id="ivMore" type="button"><svg class="ic"><use href="#i-dice"/></svg>More like this</button>
+        <button class="btn" id="ivReuse" type="button"><svg class="ic"><use href="#i-retry"/></svg>Use these settings</button>
+        <button class="btn" id="ivCopy" type="button"><svg class="ic"><use href="#i-copy"/></svg>Copy description</button>
+        <button class="btn danger" id="ivDelete" type="button"><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
+      </div>
+    </div>
+  </div>
+</dialog>
 
 <!-- Personalities -->
 <dialog id="personaDialog" class="dialog wide">
@@ -380,7 +564,7 @@ Grandpa: Well now. I haven't seen those in fifty years.</textarea>
     <h2>Storage</h2>
     <button class="icon-btn" data-close title="Close"><svg class="ic"><use href="#i-close"/></svg></button>
   </div>
-  <p class="hint">Audio AI Studio has made. Delete single files or a whole group. Your saved voices, chats and memories are never touched here.</p>
+  <p class="hint">Audio and pictures AI Studio has made. Delete single files or a whole group. Your saved voices, chats and memories are never touched here.</p>
   <div id="storageList" class="storage-list"></div>
   <div class="row storage-foot">
     <span id="storageStatus" class="hint grow"></span>
@@ -391,5 +575,7 @@ Grandpa: Well now. I haven't seen those in fifty years.</textarea>
 <script src="/avatar.js"></script>
 <script src="/app.js"></script>
 <script src="/voice.js"></script>
+<script src="/images.js"></script>
+<script src="/football.js"></script>
 </body>
 </html>

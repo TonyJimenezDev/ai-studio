@@ -559,14 +559,15 @@ const VoiceUI = window.VoiceUI = {
         const cat = document.createElement("div");
         cat.className = "store-cat";
         cat.dataset.kind = c.key;
-        const each = c.key !== "speech" && c.count > 0;
+        const each = !["speech", "images"].includes(c.key) && c.count > 0;
         cat.innerHTML = `<div class="store-head">
             <button class="store-toggle" type="button" ${each ? "" : "disabled"}>${icon("play").replace('class="ic"', 'class="ic chev"')}
               <span class="store-name">${esc(c.label)}</span>
-              <span class="store-meta">${c.count} ${c.key === "speech" ? (c.count === 1 ? "reply" : "replies") : c.count === 1 ? "file" : "files"} · ${fmtSize(c.bytes)}</span></button>
+              <span class="store-meta">${c.count} ${c.key === "speech" ? (c.count === 1 ? "reply" : "replies") : c.key === "images" ? (c.count === 1 ? "picture" : "pictures") : c.count === 1 ? "file" : "files"} · ${fmtSize(c.bytes)}</span></button>
             <button class="btn ghost sm" type="button" data-purge="${c.key}" ${c.count ? "" : "disabled"}>${icon("trash")}Delete all</button>
           </div>
           ${c.key === "speech" ? `<div class="store-note">Spoken chat replies are kept for 7 days so “Play” on an old message is instant, then deleted automatically.</div>` : ""}
+          ${c.key === "images" ? `<div class="store-note">Pictures from the Images page and the chat. Delete single pictures on the Images page.</div>` : ""}
           <div class="store-items" hidden></div>`;
         box.appendChild(cat);
         if (each) {
@@ -592,7 +593,8 @@ const VoiceUI = window.VoiceUI = {
 
   async purge(what) {
     const labels = { scripts: "all Read aloud files", conversations: "all Scenes", designs: "all voice design previews",
-      speech: "all spoken chat replies", other: "the other audio files", all: "ALL generated audio" };
+      speech: "all spoken chat replies", other: "the other audio files", images: "all pictures",
+      all: "ALL generated audio and pictures" };
     if (!confirm(`Delete ${labels[what] || what}? This can't be undone.\n\nSaved voices, chats and memories are not affected.`)) return;
     try {
       const r = await api("/api/storage/purge", { method: "POST", body: { what } });
@@ -605,6 +607,7 @@ const VoiceUI = window.VoiceUI = {
     if ($("#storageDialog").open) this.loadStorage();
     if (state.view === "read") this.loadRecent("read");
     if (state.view === "scenes") this.loadRecent("scenes");
+    if (state.view === "images" && window.ImageUI) ImageUI.loadGallery();
   },
 };
 

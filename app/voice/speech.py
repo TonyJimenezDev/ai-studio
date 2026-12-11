@@ -36,11 +36,15 @@ class SpeechWorker(threading.Thread):
         self._finished = False
         self._release_on_exit = False
         self.count = 0
+        self._pending = 0                       # fed segments not spoken yet (see wait_idle)
+        self._idle = threading.Condition()
 
     # ---- called from the request side
     def feed(self, text: str) -> None:
         text = text.strip()
         if text:
+            with self._idle:
+                self._pending += 1
             self.segments.put(text)
 
     def close(self) -> None:
@@ -49,6 +53,12 @@ class SpeechWorker(threading.Thread):
     def cancel(self) -> None:
         self.cancelled = True
         self.segments.put(_END)
+
+    def wait_idle(self, timeout: float = 120.0) -> bool:
+        """Wait until everything fed so far has been spoken (or the worker stopped). Then no voice model is in use,
+        so another GPU job (a picture) may park it; the next sentence loads it again."""
+        with self._idle:
+            return self._idle.wait_for(lambda: self._pending <= 0 or self._finished, timeout)
 
     def hand_over_lock(self) -> bool:
         """Ask the worker to release gpu.LOCK when it stops. False if it already stopped (caller releases)."""
@@ -84,11 +94,16 @@ class SpeechWorker(threading.Thread):
                 seg = self.segments.get()        # wait for the next sentence(s)
                 if seg is _END:
                     break
-                for piece, _ in engine.split_text(seg, limit=200, do_clean=False):
-                    if self.cancelled:
-                        break
-                    engine.stream_piece(self.voice, piece, self.kind, emit, cancel=lambda: self.cancelled,
-                                        language=lang)
+                try:
+                    for piece, _ in engine.split_text(seg, limit=200, do_clean=False):
+                        if self.cancelled:
+                            break
+                        engine.stream_piece(self.voice, piece, self.kind, emit, cancel=lambda: self.cancelled,
+                                            language=lang)
+                finally:
+                    with self._idle:
+                        self._pending -= 1
+                        self._idle.notify_all()
         except Exception as e:
             self._post({"type": "notice", "text": f"Voice failed: {type(e).__name__}: {e}"})
         finally:
@@ -96,6 +111,8 @@ class SpeechWorker(threading.Thread):
             with self._mx:
                 self._finished = True
                 release = self._release_on_exit
+            with self._idle:
+                self._idle.notify_all()
             if release:
                 gpu.release()
 

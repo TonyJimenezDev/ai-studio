@@ -9,23 +9,38 @@ A private, fully offline AI companion **that talks back**, plus a voice studio, 
 - **Read aloud**: turn a long script into one audio file in any saved voice.
 - **Scenes**: write `Name: line` dialogue for 2–8+ characters, pick a voice for each, and get one finished conversation.
 - **Storage**: see what the generated audio takes up and delete single files or everything at once.
+- **Football**: go through folders of game clips one play at a time (the originals are only read), mark the player,
+  rate and note each play, and build highlight reels.
+- **Images** (optional, see below): describe a picture and it's painted on your PC; personalities can make pictures too.
 
 Nothing leaves your computer: chat runs on [Ollama](https://ollama.com), voices on
 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache-2.0) via
 [faster-qwen3-tts](https://pypi.org/project/faster-qwen3-tts/). The server only listens on `127.0.0.1`.
 
 ## Requirements
-- Windows 10/11, an NVIDIA GPU with **12 GB VRAM** (tested on an RTX 3080 Ti; smaller cards are untested), recent driver
-- Python 3.10–3.12 (with the `py` launcher), [Ollama](https://ollama.com/download)
-- ~30 GB free disk (an SSD makes model loading much faster)
+- Windows 10/11 (64-bit), an NVIDIA GPU with **12 GB VRAM** (tested on an RTX 3080 Ti; smaller cards are untested),
+  recent driver
+- ~30 GB free disk (an SSD makes model loading much faster) and an internet connection for the install
+- Nothing else: setup brings its own Python and offers to install [Ollama](https://ollama.com/download) if it's missing.
 
-## Install
-1. Download or clone this repo into the folder you want it in (everything installs inside that folder).
-2. Start the Ollama app.
-3. Double-click **`setup.bat`**. It creates `.venv`, installs PyTorch (CUDA), downloads the voice models into
-   `models\tts`, pulls `qwen3:14b`, `qwen3:8b` and `nomic-embed-text` with Ollama, and runs a quick test.
-4. Double-click **`start.bat`**. It starts Ollama if it isn't running yet, then opens the app at http://127.0.0.1:8765.
-   Closing the AI Studio window also closes Ollama, if `start.bat` was the one that started it.
+## Install (one click)
+1. Download this repo (**Code → Download ZIP**, then extract it, or `git clone`) into the folder you want it in.
+   Everything installs inside that folder.
+2. Double-click **`setup.bat`**. If Windows says "Windows protected your PC", click **More info → Run anyway**.
+   Setup:
+   - downloads a private Python 3.10 (python.org's official package, checksum checked) into `runtime\python`, so it
+     doesn't matter whether or which Python is installed on the PC
+   - makes `.venv` and installs PyTorch (CUDA) and the packages at the exact tested versions (`constraints.txt`)
+   - downloads ffmpeg (for the Football page) into `tools\ffmpeg` and the voice models into `models\tts`
+   - installs Ollama if it's missing (asks first; the installer must be signed by Ollama Inc.) and pulls `qwen3:14b`,
+     `qwen3:8b` and `nomic-embed-text`
+   - runs a quick voice test, offers a desktop shortcut and starts AI Studio
+
+   Run it again at any time: finished steps are skipped, and a broken `.venv` (e.g. after moving the folder) is
+   rebuilt. A log of the last run is in `cache\setup_log.txt`.
+3. Next time, double-click **`start.bat`** (or the desktop shortcut). It starts Ollama if it isn't running yet, then
+   opens the app at http://127.0.0.1:8765. Closing the AI Studio window also closes Ollama, if `start.bat` was the one
+   that started it.
 
 Setup never changes where Ollama keeps its models.
 
@@ -45,10 +60,21 @@ a sentence is complete, and playback had no gaps in either mode.
 - In Scenes, `[notes]` and a `(direction)` at the start of a line are skipped. Emotion comes from the words;
   save mood versions of a voice (e.g. `Mia angry`) and use `Mia angry:` to switch.
 
+## Pictures (optional)
+The Images page runs FLUX.2 [klein] 9B in a private [ComfyUI](https://github.com/comfyanonymous/ComfyUI) that AI
+Studio starts only when needed. Setup doesn't install it: it's big, and the model is **non-commercial** (personal use
+only). To use it, put this in the `comfy` folder:
+- `comfy\python_embeded\`: a Python 3.12 with ComfyUI's requirements (PyTorch with CUDA), and `comfy\ComfyUI\` with
+  the [ComfyUI-GGUF](https://github.com/city96/ComfyUI-GGUF) add-on in `custom_nodes`
+- in `comfy\ComfyUI\models`: `diffusion_models\flux-2-klein-base-9b-Q4_0.gguf`, `text_encoders\Qwen3-8B-Q4_K_M.gguf`
+  and `vae\flux2-vae.safetensors`
+
+Without it, the page says the picture engine isn't set up; everything else works.
+
 ## Folders
 `personas/` your personalities · `data/` chats & memories · `voices/` saved voices · `outputs/` audio from Read aloud
 and Scenes · `documents/` files the AI can search · `workspace/` files the AI may read/write · `models/` voice models ·
-`cache/` everything temporary. All of these stay out of git.
+`cache/` everything temporary · `runtime/` the private Python · `tools/` ffmpeg. All of these stay out of git.
 
 ## More
 `docs/architecture.md` (how it works), `docs/troubleshooting.md`, `docs/lessons.md` (gotchas), `docs/testing.md`,
@@ -56,4 +82,5 @@ and Scenes · `documents/` files the AI can search · `workspace/` files the AI 
 
 ## License
 MIT for this app's code. Fonts: Inter and Space Grotesk (SIL OFL, in `app/static/fonts`). Models keep their own licenses
-(Qwen3-TTS: Apache-2.0; check each Ollama model's license).
+(Qwen3-TTS: Apache-2.0; FLUX.2 [klein] 9B: FLUX Non-Commercial License; check each Ollama model's license).
+ffmpeg, which setup downloads, is GPL v3.
