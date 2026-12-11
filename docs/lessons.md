@@ -28,11 +28,13 @@ Gotchas found while building AI Studio, and why the code is the way it is.
 - `constraints.txt` = `pip freeze` of the install that passed the tests. Constraints only pin versions; packages that
   aren't needed are not installed. Pinned `torch==2.11.0+cu128` exists only on PyTorch's index, so PyPI can be added as
   an extra index for its other requirements without the risk of a CPU-only torch.
-- Pillow came into the old venv through gradio (left over from Voice Studio), so a fresh install lacked it: list what
-  the code imports in requirements.txt and prove it with a fresh install.
+- qwen-tts-hf pulls in gradio (and with it Pillow). Pin it too: left out of the constraints, a fresh install got a
+  newer gradio than the tested one. List what the code imports itself (Pillow, websockets) in requirements.txt.
 - Windows PowerShell 5.1: `Start-Process -Wait` also waits for child processes (an installer that starts its app never
   "finishes"); use `-PassThru`, touch `.Handle`, then `WaitForExit()` (also keeps `ExitCode` readable).
   `Start-Process -ArgumentList` with an array does not quote arguments with spaces: quote them yourself.
+- setup.bat started from a **PowerShell 7** window: powershell.exe (5.1) inherits 7's `PSModulePath` and can't load
+  its own modules ("Get-FileHash is not recognized"). setup.bat empties `PSModulePath` first; 5.1 then uses its defaults.
 
 ## Pictures (ComfyUI)
 - AI Studio runs its **own** ComfyUI on port 8190 (8191 for tests), never 8188: a ComfyUI started by hand or another

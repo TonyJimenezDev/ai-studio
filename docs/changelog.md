@@ -5,7 +5,7 @@
   launcher): it downloads python.org's official NuGet package Python 3.10.11 (SHA-512 checked) into `runtime\python`
   and makes `.venv` from it. The work is done by `setup.ps1`; `setup.bat` is what you double-click.
 - Exact tested versions: `constraints.txt` (torch 2.11.0+cu128, transformers 5.15.1, …). Pillow and websockets are
-  now in requirements.txt (a fresh install lacked Pillow).
+  now listed in requirements.txt (the code imports them; they only came in through other packages).
 - Also installs ffmpeg 9.1 for the Football page (SHA-256 checked), installs Ollama if it's missing (asks first; runs
   the installer only if it is signed by Ollama Inc.), pulls only the chat models that aren't there yet, closes Ollama
   again if setup started it, checks the graphics card and free space, rebuilds a broken `.venv`, offers a desktop
