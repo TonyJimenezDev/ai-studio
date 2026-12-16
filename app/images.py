@@ -1,15 +1,15 @@
-"""Pictures from a description, made locally by FLUX.2 [klein] 9B in AI Studio's own ComfyUI (comfy/).
+"""Pictures from a description, made locally by MOSS-Image in AI Studio's own ComfyUI (comfy/).
 
 How a picture is made (one GPU job at a time, through voice.gpu's lock):
-  1. the voice models are parked in RAM and Ollama unloads its chat model (FLUX + its text encoder need ~11 GB)
-  2. a private ComfyUI is started if it isn't running: own port (8190), no window, only the GGUF add-on
+  1. the voice models are parked in RAM and Ollama unloads its chat model (MOSS-Image + its text encoder need most of 12 GB)
+  2. a private ComfyUI is started if it isn't running: own port (8190), no window, no add-ons
   3. the workflow below is queued; progress ("step 7 of 20") comes over ComfyUI's websocket
   4. the PNG is copied to outputs/images/ (+ a .json with the settings) and ComfyUI unloads its models
 The private ComfyUI closes after `image_idle_minutes` without use, when its RAM grows past `image_max_ram_gb`, and
 when AI Studio exits. A Windows job object kills it even if AI Studio's console window is simply closed.
 
-Licence: FLUX.2 [klein] 9B is under the FLUX Non-Commercial License -> personal use, references, side projects.
-Never for anything that is sold.
+Licence: MOSS-Image and its Qwen3.5-9B text encoder are Apache-2.0 -> commercial use is allowed. (Until 2026-12-14
+this was FLUX.2 [klein] 9B, which is non-commercial.)
 """
 from __future__ import annotations
 
@@ -47,22 +47,22 @@ LOG_FILE = CACHE_DIR / "comfy_images.log"
 IDLE_MINUTES = float(CONFIG.get("image_idle_minutes", 5))
 MAX_RAM_GB = float(CONFIG.get("image_max_ram_gb", 20))
 
-MODEL_NAME = "FLUX.2 [klein] 9B"
-UNET = "flux-2-klein-base-9b-Q4_0.gguf"
-CLIP = "Qwen3-8B-Q4_K_M.gguf"
-VAE = "flux2-vae.safetensors"
+MODEL_NAME = "MOSS-Image"
+UNET = "moss_image_sft_int8_convrot.safetensors"
+CLIP = "qwen3.5_9b_int8_convrot.safetensors"
+VAE = "moss_flux2-vae.safetensors"
 MODEL_FILES = [COMFY_APP / "models" / "diffusion_models" / UNET,
                COMFY_APP / "models" / "text_encoders" / CLIP,
                COMFY_APP / "models" / "vae" / VAE]
-LICENCE = ("FLUX.2 [klein] 9B uses the FLUX Non-Commercial License: fine for personal use, references and side "
-           "projects, not for anything you sell.")
+LICENCE = ("MOSS-Image uses the Apache 2.0 license: you may also use the pictures in things you sell. Don't copy "
+           "other people's characters or logos.")
 
 # key: (label, width, height) — multiples of 16, about one megapixel
 SIZES = {"square": ("Square", 1024, 1024), "portrait": ("Portrait", 832, 1216),
          "landscape": ("Landscape", 1216, 832), "wide": ("Wide", 1344, 768)}
-# key: (label, steps) — the base model's own recipe is 20 steps at guidance 5
-QUALITIES = {"quick": ("Quick", 12), "normal": ("Normal", 20), "best": ("Best", 32)}
-DEFAULT_GUIDANCE = 5.0
+# key: (label, steps) — the model card's own recipe is 50 steps at guidance 3
+QUALITIES = {"quick": ("Quick", 20), "normal": ("Normal", 30), "best": ("Best", 50)}
+DEFAULT_GUIDANCE = 3.0
 _NAME_RE = re.compile(r"^[\w\-]+\.png$")
 
 
@@ -184,8 +184,9 @@ class _Engine:
         if env.get("CUDA_VISIBLE_DEVICES", None) == "":
             env.pop("CUDA_VISIBLE_DEVICES")
         cmd = [str(COMFY_PY), "-s", "-E", "-X", "utf8", "main.py", "--listen", "127.0.0.1", "--port", str(PORT),
-               "--disable-auto-launch", "--disable-all-custom-nodes", "--whitelist-custom-nodes", "ComfyUI-GGUF",
+               "--disable-auto-launch", "--disable-all-custom-nodes",
                "--output-directory", str(WORK_DIR), "--preview-method", "none",
+               *_privacy_args(),
                *[str(a) for a in (CONFIG.get("comfy_extra_args") or [])]]
         log = open(LOG_FILE, "a", encoding="utf-8")
         log.write(f"\n===== start {datetime.now().isoformat(timespec='seconds')}\n")
@@ -320,6 +321,18 @@ class _Engine:
 ENGINE = _Engine()
 
 
+def _privacy_args() -> list[str]:
+    """Privacy options for the engine: no prompt hidden inside the PNG (ours is in the .json next to it and is deleted
+    with it), no cloud/partner nodes, ComfyUI's file database only in memory. Only the ones this ComfyUI knows
+    (an older install would refuse to start on an unknown option)."""
+    wanted = [("--disable-metadata",), ("--offline",), ("--database-url", "sqlite:///:memory:")]
+    try:
+        known = (COMFY_APP / "comfy" / "cli_args.py").read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return []
+    return [a for opt in wanted if f'"{opt[0]}"' in known for a in opt]
+
+
 def _log_tail(n: int = 6) -> str:
     try:
         lines = [x for x in LOG_FILE.read_text(encoding="utf-8", errors="replace").splitlines() if x.strip()]
@@ -348,24 +361,24 @@ def shutdown() -> None:
 # ============================================================================ making pictures
 def workflow(prompt: str, negative: str, width: int, height: int, steps: int, guidance: float, seed: int,
              prefix: str) -> dict:
-    """FLUX.2 [klein] 9B base, text to image (ComfyUI's own template, with the GGUF loaders)."""
+    """MOSS-Image SFT, text to image, with its model card's settings (shift 5 is built into ComfyUI's loader; layer 22
+    is skipped on the negative pass)."""
     return {
-        "1": {"class_type": "UnetLoaderGGUF", "inputs": {"unet_name": UNET}},
-        "2": {"class_type": "CLIPLoaderGGUF", "inputs": {"clip_name": CLIP, "type": "flux2"}},
+        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": UNET, "weight_dtype": "default"}},
+        "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": CLIP, "type": "moss_image", "device": "default"}},
         "3": {"class_type": "VAELoader", "inputs": {"vae_name": VAE}},
         "4": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["2", 0]}},
         "5": {"class_type": "CLIPTextEncode", "inputs": {"text": negative, "clip": ["2", 0]}},
-        "6": {"class_type": "CFGGuider", "inputs": {"model": ["1", 0], "positive": ["4", 0], "negative": ["5", 0],
-                                                    "cfg": guidance}},
-        "7": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "euler"}},
-        "8": {"class_type": "Flux2Scheduler", "inputs": {"steps": steps, "width": width, "height": height}},
-        "9": {"class_type": "RandomNoise", "inputs": {"noise_seed": seed}},
-        "10": {"class_type": "EmptyFlux2LatentImage", "inputs": {"width": width, "height": height, "batch_size": 1}},
-        "11": {"class_type": "SamplerCustomAdvanced", "inputs": {"noise": ["9", 0], "guider": ["6", 0],
-                                                                 "sampler": ["7", 0], "sigmas": ["8", 0],
-                                                                 "latent_image": ["10", 0]}},
-        "12": {"class_type": "VAEDecode", "inputs": {"samples": ["11", 0], "vae": ["3", 0]}},
-        "13": {"class_type": "SaveImage", "inputs": {"images": ["12", 0], "filename_prefix": prefix}},
+        "6": {"class_type": "EmptyFlux2LatentImage", "inputs": {"width": width, "height": height, "batch_size": 1}},
+        "7": {"class_type": "SkipLayerGuidanceDiTSimple", "inputs": {"model": ["1", 0], "double_layers": "",
+                                                                     "single_layers": "22", "start_percent": 0.0,
+                                                                     "end_percent": 1.0}},
+        "8": {"class_type": "KSampler", "inputs": {"model": ["7", 0], "positive": ["4", 0], "negative": ["5", 0],
+                                                   "latent_image": ["6", 0], "seed": seed, "steps": steps,
+                                                   "cfg": guidance, "sampler_name": "euler", "scheduler": "simple",
+                                                   "denoise": 1.0}},
+        "9": {"class_type": "VAEDecode", "inputs": {"samples": ["8", 0], "vae": ["3", 0]}},
+        "10": {"class_type": "SaveImage", "inputs": {"images": ["9", 0], "filename_prefix": prefix}},
     }
 
 
@@ -490,7 +503,7 @@ def purge_all() -> int:
 
 
 # ============================================================================ better descriptions
-IMPROVE_PROMPT = """You write prompts for FLUX, a text-to-image model. Rewrite the user's idea as ONE detailed English \
+IMPROVE_PROMPT = """You write prompts for a text-to-image model. Rewrite the user's idea as ONE detailed English \
 image description of 50-110 words. Order: main subject first (who/what, age, build, face, hair), then clothing and \
 details, pose and expression, setting/background, lighting, camera framing, art style. Keep EVERY detail the user \
 gave and don't contradict any. Add only details that make the picture clearer. No text, logos or watermarks unless \

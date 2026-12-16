@@ -60,6 +60,7 @@ def db() -> sqlite3.Connection:
                 """
                 PRAGMA journal_mode=WAL;
                 PRAGMA foreign_keys=ON;
+                PRAGMA secure_delete=ON;
                 CREATE TABLE IF NOT EXISTS collections(
                     id TEXT PRIMARY KEY, name TEXT NOT NULL, folder TEXT NOT NULL, created_at REAL NOT NULL);
                 CREATE TABLE IF NOT EXISTS clips(
@@ -492,6 +493,11 @@ def delete_collection(cid: str):
         proxy_path(i).unlink(missing_ok=True)
         thumb_path(i).unlink(missing_ok=True)
     _jobs.pop(cid, None)
+    with _db_lock:   # deleted notes are overwritten (secure_delete); also empty the journal's old copies
+        try:
+            db().execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        except sqlite3.Error:
+            pass
     return {"ok": True, "forgot": len(ids)}
 
 

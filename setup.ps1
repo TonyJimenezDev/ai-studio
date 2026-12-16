@@ -248,10 +248,17 @@ try {
             Say 'skipped. Install it later from https://ollama.com/download and run setup.bat again for the chat models.'
         }
     }
+    if ($ollama) {
+        # Ollama's tray app finds its server through PATH. Right after installing Ollama, this window's PATH is
+        # still the old one (no Ollama), so the server would never start - also for start.bat opened at the end.
+        $ollamaDir = Split-Path -Parent $ollama
+        if (-not (($env:PATH -split ';') -contains $ollamaDir)) { $env:PATH = "$ollamaDir;$env:PATH" }
+    }
     if ($ollama -or (Test-OllamaUp)) {
-        $startedHere = $false
+        $startedHere = $false; $triedStart = $false
         if (-not (Test-OllamaUp)) {
             Say 'starting Ollama...'
+            $triedStart = $true
             $startedHere = Start-Ollama $ollama
             if (-not $startedHere) { Warn 'Ollama did not answer within 40 seconds; chat models were not checked. Run setup.bat again later.' }
         }
@@ -265,8 +272,9 @@ try {
                 Run $ollama @('pull', $m) "ollama pull $m"
             }
         }
-        if ($startedHere) {
-            # close only what setup started (programs inside Ollama's own folder); start.bat opens it when needed
+        if ($triedStart) {
+            # close only what setup started (programs inside Ollama's own folder), also when it never answered;
+            # start.bat opens it when needed
             Run $Venv @('-m', 'app.ollama_watch', '--close') 'Closing Ollama'
             Say 'Ollama closed again (start.bat opens it when needed)'
         }

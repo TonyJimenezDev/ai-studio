@@ -20,7 +20,7 @@ When you close AI Studio, Ollama closes too if start.bat started it; if you open
 **Pictures: "The picture engine (ComfyUI) stopped while starting"**: the message ends with the last lines of
 `cache\comfy_images.log`. "Another program already uses port 8190": something else listens there; close it or set
 `comfy_port` in config.yaml. Pictures are slow or the PC stutters: another app (a game, a 3D program) is using the graphics
-card; FLUX needs most of its 12 GB. The engine closes itself after 5 minutes without use (button "Close it now" on
+card; the picture model needs most of its 12 GB. The engine closes itself after 5 minutes without use (button "Close it now" on
 the Images page).
 
 **Ollama didn't close with AI Studio**: it only closes Ollama that `start.bat` started. If Ollama was already open

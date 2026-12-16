@@ -11,9 +11,10 @@ voices and audio are never touched. Run from PowerShell in the AI Studio folder.
 | `ui_test.py` | every page in light/dark, spoken chat, phone width, console errors; screenshots → `cache\shots` | Playwright |
 | `ui_flows_test.py` | design → save, microphone (fake), upload, persona voice, mode switch, High-quality speech, replay/stop | Playwright, Ollama |
 | `storage_test.py` | delete single files and whole groups, path safety, voice deletion clears personalities | Playwright |
-| `images_engine_check.py` | picture engine without the GPU (CPU ComfyUI): starts with only the GGUF add-on, workflow models found, idle close, dies with AI Studio (job object). Run directly with `.venv\Scripts\python.exe` | — |
+| `images_engine_check.py` | picture engine without the GPU (CPU ComfyUI): starts without add-ons, workflow nodes, inputs and models found, idle close, dies with AI Studio (job object). Run directly with `.venv\Scripts\python.exe` | — |
 | `images_ui_test.py` | Images page with two fake pictures: gallery, viewer, reuse, delete, Storage, chat pictures, light/dark, phone | Playwright |
 | `images_gpu_test.py` | real pictures: cold/warm timings, VRAM peak, Stop, Improve description, picture from the chat, speech after a picture | GPU (+ Ollama for the chat parts) |
+| `video_gpu_test.py` | optional Video tool: one Wan 2.2 5B clip, time + VRAM peak. Start `video\start_video.bat` first; run with any Python | GPU |
 | `football_api_test.py` | Football API on generated clips: add folder, previews (720p, fps kept, portrait), labels, duplicates, broken file, Range video, reviews + bad input, game names, rescan, forget, originals unchanged | ffmpeg (`tools/ffmpeg`) |
 | `football_ui_test.py` | Football page in **headless Edge** (Playwright's Chromium can't play H.264): add folder, playback, frame step, spotlight click + drawing, keyboard review, chips, notes, filters, light/dark | Playwright, Edge |
 | `football_reel_check.py` | reel builder on generated clips (green field + white box): spotlight on the first frame, untrimmed plays run to the clip end, key-moment ring, REPLAY tag + ring, portrait clip cropped to 16:9, length, audio. Run directly with `.venv\Scripts\python.exe` | ffmpeg |

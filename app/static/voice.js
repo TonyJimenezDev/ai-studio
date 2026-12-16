@@ -554,20 +554,35 @@ const VoiceUI = window.VoiceUI = {
       const s = await api("/api/storage");
       const open = new Set($$(".store-cat.open").map(c => c.dataset.kind));
       box.innerHTML = "";
+      let dataHead = false;
+      const unit = { speech: ["reply", "replies"], images: ["picture", "pictures"], chats: ["chat", "chats"],
+        memories: ["memory", "memories"] };
       for (const c of s.categories) {
         if (c.key === "other" && !c.count) continue;
+        if (c.group === "data" && !dataHead) {
+          dataHead = true;
+          const h = document.createElement("div");
+          h.className = "store-group";
+          h.innerHTML = `<h3>Your chats, memories and documents</h3>
+            <div class="store-note">Not part of “Delete everything”: each is deleted only with its own button. Deleted text is overwritten in the database file, not just hidden.</div>`;
+          box.appendChild(h);
+        }
+        const [one, many] = unit[c.key] || ["file", "files"];
         const cat = document.createElement("div");
         cat.className = "store-cat";
         cat.dataset.kind = c.key;
-        const each = !["speech", "images"].includes(c.key) && c.count > 0;
+        const each = !c.group && !["speech", "images"].includes(c.key) && c.count > 0;
         cat.innerHTML = `<div class="store-head">
             <button class="store-toggle" type="button" ${each ? "" : "disabled"}>${icon("play").replace('class="ic"', 'class="ic chev"')}
               <span class="store-name">${esc(c.label)}</span>
-              <span class="store-meta">${c.count} ${c.key === "speech" ? (c.count === 1 ? "reply" : "replies") : c.key === "images" ? (c.count === 1 ? "picture" : "pictures") : c.count === 1 ? "file" : "files"} · ${fmtSize(c.bytes)}</span></button>
+              <span class="store-meta">${c.count} ${c.count === 1 ? one : many}${c.bytes ? " · " + fmtSize(c.bytes) : ""}</span></button>
             <button class="btn ghost sm" type="button" data-purge="${c.key}" ${c.count ? "" : "disabled"}>${icon("trash")}Delete all</button>
           </div>
           ${c.key === "speech" ? `<div class="store-note">Spoken chat replies are kept for 7 days so “Play” on an old message is instant, then deleted automatically.</div>` : ""}
           ${c.key === "images" ? `<div class="store-note">Pictures from the Images page and the chat. Delete single pictures on the Images page.</div>` : ""}
+          ${c.key === "chats" ? `<div class="store-note">Every chat with every personality, and their spoken replies. Delete single chats from the chat list.</div>` : ""}
+          ${c.key === "memories" ? `<div class="store-note">What your personalities remember about you. Delete single ones under Memories.</div>` : ""}
+          ${c.key === "documents" ? `<div class="store-note">Files in the documents folder that chats can search, and their search index.</div>` : ""}
           <div class="store-items" hidden></div>`;
         box.appendChild(cat);
         if (each) {
@@ -594,8 +609,12 @@ const VoiceUI = window.VoiceUI = {
   async purge(what) {
     const labels = { scripts: "all Read aloud files", conversations: "all Scenes", designs: "all voice design previews",
       speech: "all spoken chat replies", other: "the other audio files", images: "all pictures",
-      all: "ALL generated audio and pictures" };
-    if (!confirm(`Delete ${labels[what] || what}? This can't be undone.\n\nSaved voices, chats and memories are not affected.`)) return;
+      all: "ALL generated audio and pictures", chats: "ALL chats (and their spoken replies)",
+      memories: "ALL memories", documents: "ALL documents and their search index" };
+    const mine = ["chats", "memories", "documents"].includes(what);
+    const note = mine ? "Saved voices and personalities are not affected."
+      : "Saved voices, chats and memories are not affected.";
+    if (!confirm(`Delete ${labels[what] || what}? This can't be undone.\n\n${note}`)) return;
     try {
       const r = await api("/api/storage/purge", { method: "POST", body: { what } });
       setStatus(`Deleted. Freed ${fmtSize(r.freed_bytes)}.`);
@@ -605,6 +624,7 @@ const VoiceUI = window.VoiceUI = {
 
   afterDelete() {
     if ($("#storageDialog").open) this.loadStorage();
+    if (window.afterDataPurge) window.afterDataPurge();
     if (state.view === "read") this.loadRecent("read");
     if (state.view === "scenes") this.loadRecent("scenes");
     if (state.view === "images" && window.ImageUI) ImageUI.loadGallery();

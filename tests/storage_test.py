@@ -1,5 +1,5 @@
 """Storage: delete single generated files and whole groups (scratch data via run_api_test.ps1)."""
-import json, sys, time
+import json, sqlite3, sys, time
 from pathlib import Path
 import urllib.error, urllib.request
 from playwright.sync_api import sync_playwright
@@ -38,6 +38,26 @@ def counts():
     return {c["key"]: c["count"] for c in req("GET", "/api/storage")["categories"]}
 
 
+GENERATED = ("scripts", "conversations", "designs", "other", "speech", "images")
+SECRET = b"ZEBRA-SECRET-4417"
+DB = ROOT / "cache/test_scratch/data/companion.db"
+
+
+def seed_chat():
+    """A chat with a recognisable secret, written straight into the scratch database (no Ollama needed)."""
+    c = sqlite3.connect(DB)
+    c.execute("INSERT INTO conversations(id, persona_id, title, created_at, updated_at) VALUES ('zzsecret','mia','t',0,0)")
+    for i in range(20):
+        c.execute("INSERT INTO messages(conversation_id, role, content, created_at) VALUES ('zzsecret','user',?,0)",
+                  ((SECRET.decode() + " ") * 40,))
+    c.commit()
+    c.close()
+
+
+def secret_copies():
+    return sum(p.read_bytes().count(SECRET) for p in (DB, Path(str(DB) + "-wal")) if p.exists())
+
+
 print("== make some audio")
 req("POST", "/api/voices/upload?name=zz%20Store&transcript=Hello!%20Your%20new%20text%20to%20speech%20system%20is%20installed%20and%20working.&language=english&replace=true",
     raw=(ROOT / "tests/fixtures/test_voice.wav").read_bytes())
@@ -47,7 +67,11 @@ req("POST", "/api/studio/scene", {"script": "Ann: Hi there.\nBob: Hello!", "cast
 for i in range(2):
     req("POST", "/api/voices/design", {"description": "Calm young man, soft voice.", "text": f"Testing design {i}.", "language": "english"})
 req("POST", "/api/speak", {"text": "A spoken chat reply for the cache.", "voice": "zz Store"})
+seed_chat()
+req("POST", "/api/memories", {"text": SECRET.decode() + " likes tea"})
+req("POST", "/api/documents/upload?name=zz_notes.txt", raw=b"private notes " + SECRET)
 c = counts()
+check(c["chats"] == 1 and c["memories"] == 1 and c["documents"] == 1, f"chats/memories/documents counted {c}")
 check(c["scripts"] == 2 and c["conversations"] == 1 and c["designs"] == 2 and c["speech"] >= 1, f"storage counts {c}")
 
 print("== safety")
@@ -93,8 +117,21 @@ with sync_playwright() as pw:
     check(counts()["speech"] == 0 and counts()["scripts"] == 1, "spoken replies cleared, others kept")
     page.click("#purgeAllBtn")
     page.wait_for_function("document.querySelector('#purgeAllBtn').disabled")
-    check(all(v == 0 for v in counts().values()), f"everything cleared: {counts()}")
+    check(all(counts()[k] == 0 for k in GENERATED), f"everything generated cleared: {counts()}")
+    c = counts()
+    check(c["chats"] == 1 and c["memories"] == 1 and c["documents"] == 1, f"'Delete everything' kept chats/memories/documents {c}")
     check("zz Store" in [v["name"] for v in req("GET", "/api/voices")], "saved voice untouched")
+
+    print("== privacy: delete all chats / memories / documents")
+    check(page.locator("#purgeAllBtn").is_disabled(), "'Delete everything' is off when only chats/memories/documents are left")
+    for kind in ("chats", "memories", "documents"):
+        page.click(f'.store-cat[data-kind="{kind}"] [data-purge="{kind}"]')
+        page.wait_for_function(f"document.querySelector('.store-cat[data-kind={kind}] [data-purge]').disabled")
+    c = counts()
+    check(c["chats"] == 0 and c["memories"] == 0 and c["documents"] == 0, f"all three deleted {c}")
+    check(not list((ROOT / "cache/test_scratch/documents").rglob("*.txt")), "document file deleted from disk")
+    check(secret_copies() == 0, f"deleted text is gone from the database file + journal ({secret_copies()} copies left)")
+    page.screenshot(path=str(ROOT / "cache/shots_storage_privacy.png"))
     check(not errors, f"no console errors: {errors[:3]}")
     b.close()
 

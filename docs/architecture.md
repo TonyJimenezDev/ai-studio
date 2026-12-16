@@ -10,7 +10,8 @@
 | Ollama watcher | `app/ollama_watch.py` | closes Ollama after AI Studio exits, if start.bat started it |
 | Speech worker | `app/voice/speech.py` | background thread that turns reply text into small audio pieces as fast as possible |
 | Chat model | Ollama (separate app) | `qwen3:14b` etc.; `nomic-embed-text` for document search |
-| Pictures | `app/images.py` | Images page + `generate_image` chat tool; starts/stops a private ComfyUI (`comfy/`, port 8190) and runs FLUX.2 [klein] 9B in it |
+| Pictures | `app/images.py` | Images page + `generate_image` chat tool; starts/stops a private ComfyUI (`comfy/`, port 8190) and runs MOSS-Image in it |
+| Video (optional) | `video/` | not part of the app: `start_video.bat` runs the comfy\ ComfyUI on port 8192 with its own input/output/temp/user folders in `comfy/video` (`--offline --disable-metadata`, DB in memory); `video_drafts.py` deletes from there only |
 | Football | `app/football.py` | Football page: films (folders of clips indexed in place), previews + thumbnails with ffmpeg (`tools/ffmpeg`), review notes per play in `data/football/football.db` |
 | Reels | `app/football_reel.py` | highlight reel MP4 from reviewed plays (ffmpeg filter graphs + Pillow cards/rings/captions) |
 | Web app | `app/static/` | `index.html` + `style.css`, `app.js` (chat, personalities, memories, documents), `voice.js` (speech player, waveforms, recorder, Voices / Read aloud / Scenes), `avatar.js` (animated face), `images.js` (Images page, picture viewer), `football.js` (Football page: film list, player with spotlight, review form) |
@@ -41,11 +42,11 @@ is a rebuildable cache), `outputs/` (Read aloud / Scenes results), `cache/speech
 ## Making a picture
 1. The Images page POSTs `/api/images/generate` (or a chat reply calls the `generate_image` tool, already holding the
    GPU lock). It takes the **GPU lock**, parks the voice models in RAM and has Ollama unload its chat model:
-   FLUX.2 [klein] 9B (GGUF Q4, 5.6 GB) plus its Qwen3-8B text encoder (~5 GB) need the whole card.
+   MOSS-Image (int8, 5.4 GB) and its Qwen3.5-9B text encoder (int8, 9.7 GB) take turns on it and need the whole card.
 2. If the private ComfyUI isn't running, it is started: `comfy\python_embeded` + `main.py --port 8190
-   --disable-all-custom-nodes --whitelist-custom-nodes ComfyUI-GGUF` (no window, log `cache\comfy_images.log`). It is
+   --disable-all-custom-nodes` (no window, log `cache\comfy_images.log`). It is
    put into a Windows job object that kills it when AI Studio's process ends, however it ends.
-3. The workflow (ComfyUI's own FLUX.2 klein 9B base template with GGUF loaders: euler, guidance 5, 12/20/32 steps) is
+3. The workflow (MOSS-Image SFT with its model card's settings: euler, guidance 3, layer 22 skipped on the negative pass, 20/30/50 steps) is
    queued; progress comes over ComfyUI's websocket and is streamed to the page as NDJSON. Stop = `/interrupt`.
 4. The PNG goes to `outputs/images/<date>_<words>.png` with a `.json` of the settings; ComfyUI's own copy is deleted
    and it unloads its models (`/free`). The engine closes after `image_idle_minutes` (5) without use.
@@ -63,6 +64,13 @@ Generated audio lives in `outputs/` (Read aloud: `scripts/`, Scenes: `conversati
 each finished job has its `.wav` plus a folder with the pieces and the script) and `cache/speech/` (spoken chat
 replies, removed automatically after 7 days). The Storage window uses `GET /api/storage`, `DELETE /api/outputs/<path>`
 and `POST /api/storage/purge`; bulk deletes wait for the GPU lock so a running job's files are never pulled away.
+`purge` also takes `chats` (+ spoken replies), `memories` and `documents` (files + index); `all` = generated files only.
+
+Privacy: `store.py` opens `companion.db` with `PRAGMA secure_delete=ON` (deleted rows are zeroed), calls `scrub()`
+(`wal_checkpoint(TRUNCATE)`, so the `-wal` journal holds no old copies) after every delete/edit of user text, and
+`compact()` (VACUUM if free pages exist) at startup and after bulk deletes. `football.db` uses secure_delete too.
+The picture engine runs with `--disable-metadata --offline --database-url sqlite:///:memory:` when its ComfyUI knows
+them (`images._privacy_args`). The browser's localStorage holds only view settings, never text.
 
 ## Voices
 - **Design**: the VoiceDesign model speaks a sample sentence in a voice described in words. Every take is different.

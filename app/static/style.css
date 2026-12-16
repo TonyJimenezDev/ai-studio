@@ -381,6 +381,9 @@ legend { font: 620 15px/1 var(--display); padding: 0 6px; }
 .store-items { display: flex; flex-direction: column; gap: 6px; padding: 0 10px 10px; max-height: 320px; overflow-y: auto; }
 .store-items .recent-item { background: var(--bg); }
 .store-note { padding: 0 14px 10px; font-size: 13px; color: var(--muted); }
+.store-group { margin-top: 10px; }
+.store-group h3 { margin: 6px 2px 2px; font-size: 14px; }
+.store-group .store-note { padding: 0 2px 4px; }
 .storage-foot { margin-top: 14px; }
 
 /* ------------------------------------------------------------------ Images page + pictures in chat */

@@ -1,6 +1,6 @@
 """Picture engine lifecycle without the GPU (ComfyUI runs on the CPU with CUDA hidden). Nothing is painted.
 
-Checks: the private ComfyUI starts with only the GGUF add-on, our workflow passes ComfyUI's validation, the idle timer
+Checks: the private ComfyUI starts without add-ons, has the nodes and model files our workflow needs, the idle timer
 closes it, and the Windows job object kills it when AI Studio dies abruptly (taskkill /F, like a closed window).
 Run:  .venv\\Scripts\\python.exe tests\\images_engine_check.py        (scratch data, port 8191; ~2 minutes)
 """
@@ -32,12 +32,15 @@ def child(mode: str) -> None:
     out = {"comfy_pid": images.ENGINE.proc.pid, "start_s": round(time.time() - t0, 1), "job": bool(images.ENGINE.job),
            "ram_gb": round(images.ENGINE.ram_gb(), 2)}
     info = httpx.get(f"{images.URL}/object_info", timeout=60).json()
-    out["gguf_nodes"] = all(n in info for n in ("UnetLoaderGGUF", "CLIPLoaderGGUF"))
-    out["flux2_nodes"] = all(n in info for n in ("Flux2Scheduler", "EmptyFlux2LatentImage", "CFGGuider"))
-    # add-on nodes (ComfyUI itself has TRELLIS.2 nodes built in, so look for UltraTex's, which only the add-on has)
+    jobs = images.workflow("x", "", 1024, 1024, 20, 3.0, 1, "x").values()
+    out["nodes"] = all(j["class_type"] in info for j in jobs)
+    out["inputs"] = all(set(j["inputs"]) <= {k for part in info[j["class_type"]]["input"].values() for k in part}
+                        and set(info[j["class_type"]]["input"].get("required", {})) <= set(j["inputs"]) for j in jobs)
+    out["moss_clip_type"] = "moss_image" in info["CLIPLoader"]["input"]["required"]["type"][0]
+    # no add-on nodes (ComfyUI itself has TRELLIS.2 nodes built in, so look for UltraTex's, which only the add-on has)
     out["no_3d_addons"] = not any(k.startswith("UTX") for k in info)
-    out["unet_listed"] = images.UNET in info["UnetLoaderGGUF"]["input"]["required"]["unet_name"][0]
-    out["clip_listed"] = images.CLIP in info["CLIPLoaderGGUF"]["input"]["required"]["clip_name"][0]
+    out["unet_listed"] = images.UNET in info["UNETLoader"]["input"]["required"]["unet_name"][0]
+    out["clip_listed"] = images.CLIP in info["CLIPLoader"]["input"]["required"]["clip_name"][0]
     out["vae_listed"] = images.VAE in info["VAELoader"]["input"]["required"]["vae_name"][0]
     if mode == "idle":
         time.sleep(50)
@@ -66,7 +69,7 @@ def main() -> int:
         print("child failed:", line, p.stdout.read()[-2000:])
         return 1
     print("started:", res)
-    for k in ("job", "gguf_nodes", "flux2_nodes", "no_3d_addons", "unet_listed", "clip_listed", "vae_listed"):
+    for k in ("job", "nodes", "inputs", "moss_clip_type", "no_3d_addons", "unet_listed", "clip_listed", "vae_listed"):
         if not res.get(k):
             fails.append(k)
     comfy = res["comfy_pid"]

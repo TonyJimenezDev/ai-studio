@@ -152,6 +152,34 @@ def list_documents() -> list[dict]:
     return out
 
 
+def storage_info() -> dict:
+    files = list(_files().values())
+    return {"count": len(files), "bytes": sum(f.stat().st_size for f in files)}
+
+
+def delete_all() -> int:
+    """Delete every document file AI Studio reads (only the supported types it lists) and its whole index."""
+    global _cache
+    with _index_lock:
+        freed = 0
+        for f in _files().values():
+            try:
+                freed += f.stat().st_size
+                f.unlink()
+            except OSError:
+                pass
+        for d in sorted((p for p in DOCS_DIR.rglob("*") if p.is_dir()), key=lambda p: -len(p.parts)):
+            try:
+                d.rmdir()          # only empty folders
+            except OSError:
+                pass
+        store.execute("DELETE FROM chunks")
+        store.execute("DELETE FROM documents")
+        store.compact()
+        _cache = None
+        return freed
+
+
 def safe_doc_path(name: str) -> Path:
     p = (DOCS_DIR / name).resolve()
     if not p.is_relative_to(DOCS_DIR.resolve()) or p == DOCS_DIR.resolve():

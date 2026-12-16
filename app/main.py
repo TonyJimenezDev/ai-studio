@@ -527,6 +527,7 @@ def delete_document(path: str):
     if p.is_file():
         p.unlink()
     documents.index_documents()  # drops its chunks
+    store.scrub()                # and the journal's copies of them
     return {"ok": True}
 
 
