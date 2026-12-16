@@ -94,6 +94,11 @@ if imgs:
     f = PICS / imgs[0]["item"]["name"]
     check(f.is_file() and png_size(f) == (1024, 1024), "PNG saved at 1024 x 1024")
     check(f.with_suffix(".json").is_file(), "settings saved next to it")
+    words = [w for w in imgs[0]["item"].get("prompt", "").lower().split() if len(w) > 3]
+    check(f.name.endswith("_picture.png") and not any(w in f.name.lower() for w in words),
+          f"plain file name, no words of the description ({f.name})")
+    data = f.read_bytes()
+    check(b"tEXt" not in data and not any(w.encode() in data.lower() for w in words[:3]), "no prompt inside the PNG")
     timings["first_paint_s"] = imgs[0]["item"]["seconds"]
 
 print("== 2. two portrait pictures (engine warm)")

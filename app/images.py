@@ -399,14 +399,10 @@ def workflow(prompt: str, negative: str, width: int, height: int, steps: int, gu
     }
 
 
-def _slug(text: str, n: int = 40) -> str:
-    s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-    return s[:n].rstrip("-") or "picture"
-
-
 def _save(png: bytes, meta: dict) -> dict:
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
-    base = f"{datetime.now():%Y-%m-%d_%H%M%S}_{_slug(meta['prompt'])}"
+    # no words of the description in the name (privacy: a shared file shouldn't give the idea away); it's in the .json
+    base = f"{datetime.now():%Y-%m-%d_%H%M%S}_picture"
     path, i = IMAGES_DIR / f"{base}.png", 2
     while path.exists():
         path, i = IMAGES_DIR / f"{base}_{i}.png", i + 1

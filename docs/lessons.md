@@ -136,8 +136,8 @@ Gotchas found while building AI Studio, and why the code is the way it is.
 - **ComfyUI hides the prompt and the whole workflow inside every PNG/MP4** it saves. `--disable-metadata` stops that,
   `--offline` blocks the page from the internet (and the paid partner nodes), `--database-url sqlite:///:memory:` keeps
   its file database off the disk. An older ComfyUI refuses to start on an option it doesn't know, so
-  `images._privacy_args()` passes only the ones found in `comfy/cli_args.py`. Picture *file names* still start with
-  the first words of the prompt.
+  `images._privacy_args()` passes only the ones found in `comfy/cli_args.py`. File names hold no words of the prompt
+  either (`<date>_<time>_picture.png`, `..._video.mp4`; until 2026-12-16 pictures were named after the prompt).
 - ComfyUI's page keeps the open workflow (your prompt) in the browser's storage, per address and port
   (`Comfy.Workflow.Persist`). The video tool runs on its own port with that setting off, so nothing from it mixes with
   the Images engine or stays in the browser.
