@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from .. import documents, images, personas, store
+from .. import documents, images, personas, store, videos
 from ..config import OUTPUTS_DIR, SPEECH_DIR, get_settings, save_settings
 from . import engine, gpu
 
@@ -341,7 +341,7 @@ def delete_output(path: str):
 
 # ----------------------------------------------------------------------------- storage: sizes & clearing
 STORAGE_KINDS = {"scripts": "Read aloud", "conversations": "Scenes", "designs": "Voice design previews",
-                 "other": "Other audio", "speech": "Spoken chat replies", "images": "Pictures"}
+                 "other": "Other audio", "speech": "Spoken chat replies", "images": "Pictures", "videos": "Videos"}
 # your own text: never part of "Delete everything" above; each is deleted on its own, on purpose
 DATA_KINDS = {"chats": "Chats", "memories": "Memories", "documents": "Documents"}
 
@@ -359,6 +359,8 @@ def storage():
             cats.append({"key": key, "label": label, "count": len(dirs), "bytes": _size(dirs)})
         elif key == "images":
             cats.append({"key": key, "label": label, **images.storage_info()})
+        elif key == "videos":
+            cats.append({"key": key, "label": label, **videos.storage_info()})
         else:
             wavs = _output_wavs(key)
             cats.append({"key": key, "label": label, "count": len(wavs),
@@ -391,6 +393,9 @@ def purge(body: PurgeBody):
         for k in keys:
             if k == "images":
                 freed += images.purge_all()
+                continue
+            if k == "videos":
+                freed += videos.purge_all()
                 continue
             if k == "chats":     # the chats + their spoken replies (the replies are chat text, as audio)
                 store.delete_all_conversations()

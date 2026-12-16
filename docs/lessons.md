@@ -33,6 +33,10 @@ Gotchas found while building AI Studio, and why the code is the way it is.
 - Windows PowerShell 5.1: `Start-Process -Wait` also waits for child processes (an installer that starts its app never
   "finishes"); use `-PassThru`, touch `.Handle`, then `WaitForExit()` (also keeps `ExitCode` readable).
   `Start-Process -ArgumentList` with an array does not quote arguments with spaces: quote them yourself.
+- **Ollama's tray app finds its own server through PATH.** With Ollama's folder missing from PATH it starts, logs
+  "ollama server not ready" and never answers (no new `server.log`). That's the normal state of setup's window right
+  after Ollama was installed (the window keeps the PATH it started with), so setup puts the folder on its PATH before
+  starting Ollama. It also closes what it started when Ollama never answers, instead of leaving the tray app running.
 - setup.bat started from a **PowerShell 7** window: powershell.exe (5.1) inherits 7's `PSModulePath` and can't load
   its own modules ("Get-FileHash is not recognized"). setup.bat empties `PSModulePath` first; 5.1 then uses its defaults.
 
@@ -51,6 +55,19 @@ Gotchas found while building AI Studio, and why the code is the way it is.
   with Ollama closed it answers after ~2 s: a 2-second readiness probe never succeeds. Probe `/` instead.
 - FastAPI 0.162 lists included routers as nested entries (`path` None in `app.routes`): check routes with a request,
   not by reading `app.routes`.
+
+- **Video (optional, `video/`)**: Wan 2.2 TI2V-5B, ComfyUI's template `video_wan2_2_5B_ti2v` (1280×704, 121 frames,
+  24 fps, 20 steps) uses exactly the README's three file names. RTX 3080 Ti: 581 s per 5 s clip; sampling ~10.6 GB,
+  the VAE decode at the end peaks at 12.0 GB (the whole card). Comfy-Org renamed `Wan_2.2_ComfyUI_Repackaged` to
+  `Wan-2.2`: the old URLs redirect (Python's urllib follows; plain `curl` needs `-L`).
+- **Video page** (`app/videos.py`) shares the Images engine. A starting picture is sent with `/upload/image` into the
+  engine's own `--input-directory` (`cache/comfy_input`), never ComfyUI's shared `input/` folder, and deleted after the
+  job (files only: ComfyUI keeps an empty `3d` folder there). `Wan22ImageToVideoLatent` crops and scales any picture
+  to the video size itself (centre crop). Measured: Draft 2 s 54 s warm / 80 s with the engine starting, Full 2 s
+  121 s, Full 5 s 581 s; peak 12.0 GB in every case (the VAE decode at the end). Stop frees the card in ~1 s.
+  `SaveVideo` results come back under `outputs[..]["images"]` in `/history`, like pictures.
+- A script that queues ComfyUI jobs without a `client_id` makes ComfyUI write an empty `used_headlessly` marker into
+  its user folder. ComfyUI writes no log file unless `--verbose LEVEL FILE` asks for one.
 
 ## Football (video)
 - Camera .MOV files carry **PCM audio**, which browsers can't play, and Playwright's own Chromium has **no H.264**:
@@ -101,12 +118,30 @@ Gotchas found while building AI Studio, and why the code is the way it is.
   `GET /api/version`. That tells you whether start.bat or something else started it.
 
 ## Web UI
+- CSS: `.app:not(.on-chat)` counts as two classes, so it outranked the phone rule `.app { ... }` and every page but
+  Chat kept the desktop sidebar column on phones. List the same selector in the phone rule.
 - Browsers block sound until the user clicks or types once; the AudioContext is created/resumed inside a click or
   keypress (sending a message, the speaker button, Play).
 - Canvas can't use CSS `light-dark()` variables directly; colours are resolved through a hidden probe element.
 - Recording uses getUserMedia + ScriptProcessor and encodes WAV in the browser (no MP3/M4A decoding needed server-side).
 - `/api/meta` returns the voice mode so the mode switch is right immediately (the voice status call is slow on first
   use because it imports torch).
+
+## Privacy (deleting must really delete)
+- **SQLite keeps deleted text.** `DELETE` only marks rows free: the text stays in the file's free pages, and older
+  copies of changed pages stay in the `-wal` journal. A test database still held 2,197 copies of a "deleted" secret.
+  Fix (`store.py`): `PRAGMA secure_delete=ON` (per connection: set it where the connection opens) zeroes deleted rows,
+  `PRAGMA wal_checkpoint(TRUNCATE)` after each delete empties the journal, and `VACUUM` at startup when
+  `freelist_count > 0` clears leftovers from before. `storage_test.py` searches the raw bytes of both files.
+- **ComfyUI hides the prompt and the whole workflow inside every PNG/MP4** it saves. `--disable-metadata` stops that,
+  `--offline` blocks the page from the internet (and the paid partner nodes), `--database-url sqlite:///:memory:` keeps
+  its file database off the disk. An older ComfyUI refuses to start on an option it doesn't know, so
+  `images._privacy_args()` passes only the ones found in `comfy/cli_args.py`. Picture *file names* still start with
+  the first words of the prompt.
+- ComfyUI's page keeps the open workflow (your prompt) in the browser's storage, per address and port
+  (`Comfy.Workflow.Persist`). The video tool runs on its own port with that setting off, so nothing from it mixes with
+  the Images engine or stays in the browser.
+- AI Studio's own page keeps only view settings in `localStorage` (speaker, persona, filters), never text.
 
 ## Testing
 - Test checks on CSS classes must use `classList.contains("on")`: `"on" in "icon-btn"` is true ("ic**on**") — a test
@@ -118,3 +153,14 @@ Gotchas found while building AI Studio, and why the code is the way it is.
 - Windows 11 may hand new console windows to Windows Terminal. To simulate the X button safely, launch
   `conhost.exe cmd /c start.bat` and post WM_CLOSE to that console window only.
 - Robocopy exit codes 0–7 mean success.
+- MP4/H.264 only plays in headless **Edge** (`channel="msedge"`), not in Playwright's Chromium. Edge also asks for
+  `/favicon.ico`, which AI Studio doesn't have: a 404 console error that isn't a page bug (videos_ui_test ignores it).
+- Faking a long GPU job in a UI test: `page.route("**/api/videos/generate", ...)` answers with a few NDJSON lines.
+- Never pipe `_ollama.bat`'s output (`cmd /c '"_ollama.bat" < nul' | Out-Null`): the Ollama it starts inherits the
+  pipe, so the command waits until Ollama exits, i.e. forever. Start it with `Start-Process` and poll `/api/version`.
+- `run_api_test.ps1` stops with "can't clear cache\test_scratch (still in use)" when any shell's current folder is
+  inside it (e.g. after looking at test pictures). `cd` out first.
+- Python's `open()` in text mode turns CRLF into LF. `.bat`/`.ps1` files must stay CRLF: edit them as bytes, or run
+  `unix2dos` afterwards.
+- Hiding Ollama from PATH in the fresh-install test really simulates "Ollama just installed" (see Installing): its
+  server can't start then.

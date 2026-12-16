@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-16 — Video page
+- New **Video** page (sidebar): description → 2 s or 5 s clip, Draft (832×480) or Full (1280×704), landscape or
+  portrait, optional starting picture (from your pictures, an upload, or "Make a video from it" in the picture viewer),
+  "Improve description" tuned for movement and camera, Stop, gallery with player, "Another take", "Use these
+  settings" (brings the starting picture back), delete. Runs in the Images engine (`app/videos.py`).
+- Privacy: video file names hold no description words, MP4s carry no prompt, the starting picture goes through the
+  engine's own input folder (`--input-directory cache/comfy_input`, emptied after each job) instead of ComfyUI's shared
+  one; Storage & privacy lists Videos (part of "Delete everything").
+- Phones: the pages other than Chat kept the desktop sidebar column at phone width (a CSS rule outranked the phone
+  layout); fixed for all pages.
+- Tests: `videos_ui_test.py` (no GPU, headless Edge), `videos_gpu_test.py`.
+
 ## 2026-12-16 — Video (optional)
 - `video\start_video.bat`: Wan 2.2 TI2V-5B text/image to video in the comfy\ ComfyUI, own private space (port 8192,
   `comfy\video`), `--offline --disable-metadata`, in-memory database, browser doesn't keep the open workflow.

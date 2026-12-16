@@ -8,12 +8,13 @@ A private, fully offline AI companion **that talks back**, plus a voice studio, 
   speaking, and save it. Give any personality a voice and its replies are spoken aloud, lip-synced.
 - **Read aloud**: turn a long script into one audio file in any saved voice.
 - **Scenes**: write `Name: line` dialogue for 2–8+ characters, pick a voice for each, and get one finished conversation.
-- **Storage & privacy**: see what the generated audio and pictures take up and delete single files or everything at
+- **Storage & privacy**: see what the generated audio, pictures and videos take up and delete single files or everything at
   once; delete all chats, memories or documents with one button each (deleted text is overwritten in the database,
   not just hidden).
 - **Football**: go through folders of game clips one play at a time (the originals are only read), mark the player,
   rate and note each play, and build highlight reels.
 - **Images** (optional, see below): describe a picture and it's painted on your PC; personalities can make pictures too.
+- **Video** (optional, see below): describe a short clip, or start from one of your pictures, and it's made on your PC.
 
 Nothing leaves your computer: chat runs on [Ollama](https://ollama.com), voices on
 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache-2.0) via
@@ -75,22 +76,27 @@ it, put this in the `comfy` folder:
 Without it, the page says the picture engine isn't set up; everything else works.
 
 ## Video (optional, private)
-Short clips from a description (or a picture) with [Wan 2.2](https://github.com/Wan-Video/Wan2.2) TI2V-5B (Apache 2.0),
-in the same ComfyUI as Pictures but in its own private space. Put these in `comfy\ComfyUI\models` (about 18 GB):
+The **Video** page makes 2- or 5-second clips from a description, or from one of your pictures ("Make a video from it"
+in the picture viewer, or an upload), with [Wan 2.2](https://github.com/Wan-Video/Wan2.2) TI2V-5B (Apache 2.0). It runs
+in the same private ComfyUI as Pictures (set that up first), so put these in `comfy\ComfyUI\models` too (about 18 GB):
 - from [Comfy-Org/Wan-2.2](https://huggingface.co/Comfy-Org/Wan-2.2): `split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors`
   → `diffusion_models\`, `split_files/vae/wan2.2_vae.safetensors` → `vae\`
 - from [Comfy-Org/Wan_2.1_ComfyUI_repackaged](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged):
   `split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors` → `text_encoders\`
 
-Start `video\start_video.bat`, open http://127.0.0.1:8192 and pick Templates → **Wan 2.2 5B**. Everything it makes stays
-in `comfy\video` (out of git): videos, uploaded pictures, saved workflows. Privacy: the page can't reach the internet,
-videos carry no prompt inside the file, the open workflow isn't kept in the browser and ComfyUI's database lives only
-in memory. `video\delete_video_drafts.bat` deletes everything, only the prompts/workflows, or only the videos.
-On an RTX 3080 Ti (12 GB) a 5-second 1280×704 clip takes about 10 minutes and uses the whole card.
+Videos are saved in `outputs\videos` (out of git) with their description and starting picture; delete them on the
+page or under Storage & privacy. The file names hold no words of the description and the MP4s carry no prompt inside.
+On an RTX 3080 Ti (12 GB): Draft (832×480) 2 s ≈ 1 minute, Full (1280×704) 2 s ≈ 2 minutes, Full 5 s ≈ 10 minutes;
+the card is fully busy meanwhile (peak 12.0 GB).
+
+For full control there's also ComfyUI's own editor in a separate private space: start `video\start_video.bat`, open
+http://127.0.0.1:8192 and pick Templates → **Wan 2.2 5B**. What you make there stays in `comfy\video` (the page can't
+reach the internet, no prompt in the files, nothing kept in the browser); `video\delete_video_drafts.bat` deletes
+everything, only the prompts/workflows, or only the videos.
 
 ## Folders
 `personas/` your personalities · `data/` chats & memories · `voices/` saved voices · `outputs/` audio from Read aloud
-and Scenes · `documents/` files the AI can search · `workspace/` files the AI may read/write · `models/` voice models ·
+and Scenes, pictures and videos · `documents/` files the AI can search · `workspace/` files the AI may read/write · `models/` voice models ·
 `cache/` everything temporary · `runtime/` the private Python · `tools/` ffmpeg · `comfy/` the optional ComfyUI (with
 your videos in `comfy/video`). All of these stay out of git.
 

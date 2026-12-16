@@ -13,6 +13,10 @@ show in the window). Fix it and run `setup.bat` again: finished steps are skippe
 - Setup doesn't need an installed Python (older versions did and stopped with "Python not found"): it downloads its
   own into `runtime\python`. If a `.venv` stops working (e.g. the folder was moved), setup rebuilds it.
 
+**Setup says "Ollama did not answer within 40 seconds"**: run setup.bat again (finished steps are skipped). Setups
+before 2026-12-16 hit this right after installing Ollama (its folder wasn't on setup's PATH yet) and could leave
+Ollama's tray app running: quit it from the tray.
+
 **"Ollama isn't running"**: `start.bat` starts the Ollama app by itself (via `_ollama.bat`) and waits up to 40 s for it.
 If it still says this, start Ollama from the Start menu, then reload the page.
 When you close AI Studio, Ollama closes too if start.bat started it; if you opened Ollama yourself first, it stays open.
@@ -26,7 +30,12 @@ the Images page).
 **Ollama didn't close with AI Studio**: it only closes Ollama that `start.bat` started. If Ollama was already open
 (Start menu, tray), it is left running on purpose. Details of what happened: `cache\ollama_watch.log`.
 
-**Running out of disk space**: open **Storage** in the sidebar to see and delete generated audio.
+**Running out of disk space**: open **Storage** in the sidebar to see and delete generated audio and pictures.
+
+**Deleting your data**: **Storage** (sidebar) → "Storage & privacy". "Delete everything" clears generated audio and
+pictures; chats (with their spoken replies), memories and documents each have their own "Delete all" further down.
+Deleted text is overwritten in the database, not just hidden. Saved voices and personalities are deleted on their own
+pages. Video drafts: `video\delete_video_drafts.bat`.
 
 **No sound**
 - The speaker button in the chat header must be on, and the personality needs a voice (Personalities → Voice).
@@ -47,6 +56,9 @@ right, then save it. For recordings, the transcript must match exactly what is s
 `.venv\Scripts\python.exe -m pip install --force-reinstall torch==2.11.0+cu128 torchaudio==2.11.0+cu128 --index-url https://download.pytorch.org/whl/cu128`.
 
 **Port 8765 in use**: change `port:` in `config.yaml`.
+
+**Video: very slow, or the PC stutters**: a 5-second clip takes about 10 minutes on a 12 GB card and uses all of its
+memory at the end. Close games, 3D programs and video editors first. "ComfyUI is not set up": see README, "Video".
 
 **Football page says "ffmpeg is missing"**: put an ffmpeg build in `tools\ffmpeg\bin` (`ffmpeg.exe` + `ffprobe.exe`,
 e.g. the gyan.dev "release essentials" zip) or set `ffmpeg_dir:` in `config.yaml`.

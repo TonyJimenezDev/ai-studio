@@ -11,7 +11,8 @@
 | Speech worker | `app/voice/speech.py` | background thread that turns reply text into small audio pieces as fast as possible |
 | Chat model | Ollama (separate app) | `qwen3:14b` etc.; `nomic-embed-text` for document search |
 | Pictures | `app/images.py` | Images page + `generate_image` chat tool; starts/stops a private ComfyUI (`comfy/`, port 8190) and runs MOSS-Image in it |
-| Video (optional) | `video/` | not part of the app: `start_video.bat` runs the comfy\ ComfyUI on port 8192 with its own input/output/temp/user folders in `comfy/video` (`--offline --disable-metadata`, DB in memory); `video_drafts.py` deletes from there only |
+| Video page | `app/videos.py`, `static/videos.js` | Wan 2.2 TI2V-5B in the Images engine (same ComfyUI on 8190, same GPU lock, idle close); text or starting picture → `outputs/videos/<date>_<time>_video.mp4` + `.json` + `.start.<ext>`; starting picture uploaded to the engine's private input folder (`cache/comfy_input`, emptied after every job) |
+| ComfyUI editor for video (optional) | `video/` | not part of the app: `start_video.bat` runs the comfy\ ComfyUI on port 8192 with its own input/output/temp/user folders in `comfy/video` (`--offline --disable-metadata`, DB in memory); `video_drafts.py` deletes from there only |
 | Football | `app/football.py` | Football page: films (folders of clips indexed in place), previews + thumbnails with ffmpeg (`tools/ffmpeg`), review notes per play in `data/football/football.db` |
 | Reels | `app/football_reel.py` | highlight reel MP4 from reviewed plays (ffmpeg filter graphs + Pillow cards/rings/captions) |
 | Web app | `app/static/` | `index.html` + `style.css`, `app.js` (chat, personalities, memories, documents), `voice.js` (speech player, waveforms, recorder, Voices / Read aloud / Scenes), `avatar.js` (animated face), `images.js` (Images page, picture viewer), `football.js` (Football page: film list, player with spotlight, review form) |

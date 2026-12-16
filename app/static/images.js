@@ -64,6 +64,11 @@ const ImageUI = {
       setTimeout(() => ($("#ivCopy").lastChild.textContent = "Copy description"), 1500);
     });
     $("#ivDelete").addEventListener("click", () => this.remove(this.current));
+    $("#ivVideo").addEventListener("click", () => {
+      const it = this.current;
+      $("#imgViewer").close();
+      if (it && window.VideoUI) VideoUI.startFromPicture(it);
+    });
   },
 
   // ---------- options

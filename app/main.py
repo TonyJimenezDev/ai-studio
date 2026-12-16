@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import documents, football, images, memory, personas, store, tools
+from . import documents, football, images, memory, personas, store, tools, videos
 from . import ollama_client as ollama
 from .config import CONFIG, DOCS_DIR, SPEECH_DIR, STATIC_DIR, WORKSPACE_DIR, get_settings
 from .voice import engine, gpu
@@ -47,6 +47,7 @@ async def lifespan(app):
 app = FastAPI(title="AI Studio", lifespan=lifespan)
 app.include_router(voice_router)
 app.include_router(images.router)
+app.include_router(videos.router)
 app.include_router(football.router)
 
 
