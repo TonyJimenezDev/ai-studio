@@ -39,7 +39,7 @@ Gotchas found while building AI Studio, and why the code is the way it is.
 ## Pictures (ComfyUI)
 - AI Studio runs its **own** ComfyUI on port 8190 (8191 for tests), never 8188: a ComfyUI started by hand or another
   batch runner use 8188 and refuse to start when it's taken.
-- Start it with `--disable-all-custom-nodes --whitelist-custom-nodes ComfyUI-GGUF`: ~9 s instead of loading every 3D
+- Start it with `--disable-all-custom-nodes`: ~9 s instead of loading every 3D
   add-on, 0.8 GB RAM idle. Note ComfyUI itself ships TRELLIS.2 nodes (`comfy_extras/nodes_trellis2.py`), so "no
   Trellis node" is not a test for "add-ons skipped"; the log says `Skipping <add-on> due to disable_all_custom_nodes`.
 - A child process started with CREATE_NO_WINDOW survives when AI Studio's console is closed. A **job object with

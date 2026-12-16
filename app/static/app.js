@@ -329,6 +329,19 @@ function newChat() {
 }
 
 $("#newChatBtn").addEventListener("click", newChat);
+
+// after Storage › "Delete all" (chats/memories/documents): drop the open chat from the screen if it's gone
+window.afterDataPurge = async () => {
+  const list = await api("/api/conversations").catch(() => null);
+  if (list && state.conversationId && !list.some(c => c.id === state.conversationId)) {
+    if (state.streaming) state.streaming.abort();
+    state.conversationId = null;
+    state.messages = [];
+    renderHeader();
+    renderMessages();
+  }
+  loadConversations();
+};
 $("#personaSelect").addEventListener("change", e => { state.personaId = e.target.value; newChat(); });
 
 // ------------------------------------------------------------------ messages
@@ -779,7 +792,7 @@ $("#memoryList").addEventListener("click", async e => {
 });
 
 // ---------- documents
-function fmtSize(n) { return n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB"; }
+function fmtSize(n) { if (!n) return "0 KB"; return n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB"; }
 
 async function loadDocs() {
   $("#docsPath").textContent = state.meta.paths.documents;

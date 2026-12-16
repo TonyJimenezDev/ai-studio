@@ -55,7 +55,7 @@ def make_fakes():
         (PICS / name).write_bytes(png(w // 8, h // 8, rgb))
         (PICS / name).with_suffix(".json").write_text(json.dumps(
             {"prompt": prompt, "negative": "text", "size": size, "width": w, "height": h, "quality": "quick",
-             "steps": 12, "guidance": 4.5, "seed": 4242, "model": "FLUX.2 [klein] 9B", "seconds": 33.3}),
+             "steps": 12, "guidance": 4.5, "seed": 4242, "model": "MOSS-Image", "seconds": 33.3}),
             encoding="utf-8")
         time.sleep(0.05)
 
@@ -97,7 +97,7 @@ with sync_playwright() as pw:
               and page.locator("#imgCount button").count() == 4, "shape / quality / count buttons")
         check(page.locator("#imgChips button").count() == 8, "8 description helpers")
         check(page.locator("#imgGallery .img-tile").count() == 2, "2 pictures in the gallery")
-        check("Non-Commercial" in page.inner_text("#imgLicence"), "licence note shown")
+        check("Apache" in page.inner_text("#imgLicence"), "licence note shown")
         check("off" in page.inner_text("#imgEngine"), "engine shown as off")
         page.screenshot(path=str(SHOTS / f"images_page_{scheme}.png"), full_page=True)
         if scheme == "dark":

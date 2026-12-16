@@ -1,5 +1,5 @@
 "use strict";
-// Images page: describe a picture and FLUX paints it on this computer (server side: app/images.py).
+// Images page: describe a picture and MOSS-Image paints it on this computer (server side: app/images.py).
 // Uses $, $$, api, ndjson, esc, icon, state, setStatus, showView from app.js.
 
 const IMG_CHIPS = [

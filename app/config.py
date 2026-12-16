@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # Tests point these at a scratch folder so they never touch the user's chats, memories or personas.
 DATA_DIR = Path(os.environ.get("AI_STUDIO_DATA_DIR") or ROOT / "data")
 PERSONA_DIR = Path(os.environ.get("AI_STUDIO_PERSONA_DIR") or ROOT / "personas")
-DOCS_DIR = ROOT / "documents"
+DOCS_DIR = Path(os.environ.get("AI_STUDIO_DOCS_DIR") or ROOT / "documents")
 WORKSPACE_DIR = ROOT / "workspace"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 DEFAULT_PERSONA_DIR = Path(__file__).resolve().parent / "default_personas"

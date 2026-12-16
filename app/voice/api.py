@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from .. import images, personas
+from .. import documents, images, personas, store
 from ..config import OUTPUTS_DIR, SPEECH_DIR, get_settings, save_settings
 from . import engine, gpu
 
@@ -342,6 +342,8 @@ def delete_output(path: str):
 # ----------------------------------------------------------------------------- storage: sizes & clearing
 STORAGE_KINDS = {"scripts": "Read aloud", "conversations": "Scenes", "designs": "Voice design previews",
                  "other": "Other audio", "speech": "Spoken chat replies", "images": "Pictures"}
+# your own text: never part of "Delete everything" above; each is deleted on its own, on purpose
+DATA_KINDS = {"chats": "Chats", "memories": "Memories", "documents": "Documents"}
 
 
 def _speech_dirs() -> list[Path]:
@@ -361,7 +363,13 @@ def storage():
             wavs = _output_wavs(key)
             cats.append({"key": key, "label": label, "count": len(wavs),
                          "bytes": _size([x for w in wavs for x in _companions(w)])})
-    return {"categories": cats, "total_bytes": sum(c["bytes"] for c in cats)}
+    total = sum(c["bytes"] for c in cats)
+    cats.append({"key": "chats", "label": DATA_KINDS["chats"], "group": "data",
+                 "count": store.count_conversations(), "bytes": 0})
+    cats.append({"key": "memories", "label": DATA_KINDS["memories"], "group": "data",
+                 "count": store.count_memories(), "bytes": 0})
+    cats.append({"key": "documents", "label": DATA_KINDS["documents"], "group": "data", **documents.storage_info()})
+    return {"categories": cats, "total_bytes": total}
 
 
 class PurgeBody(BaseModel):
@@ -370,9 +378,10 @@ class PurgeBody(BaseModel):
 
 @router.post("/api/storage/purge")
 def purge(body: PurgeBody):
-    """Delete a whole category of generated audio. Saved voices, chats and memories are never touched."""
+    """Delete a whole category. "all" = every generated file (audio + pictures); chats, memories and documents
+    only when asked for by name. Saved voices and personalities are never touched here."""
     keys = list(STORAGE_KINDS) if body.what == "all" else [body.what]
-    if any(k not in STORAGE_KINDS for k in keys):
+    if any(k not in STORAGE_KINDS and k not in DATA_KINDS for k in keys):
         raise HTTPException(400, "Unknown category")
     # wait briefly for the graphics card so a job that is still writing files isn't pulled out from under it
     if not gpu.acquire("clearing saved audio", timeout=3):
@@ -382,6 +391,18 @@ def purge(body: PurgeBody):
         for k in keys:
             if k == "images":
                 freed += images.purge_all()
+                continue
+            if k == "chats":     # the chats + their spoken replies (the replies are chat text, as audio)
+                store.delete_all_conversations()
+                dirs = _speech_dirs()
+                freed += _size(dirs)
+                _remove(dirs)
+                continue
+            if k == "memories":
+                store.delete_all_memories()
+                continue
+            if k == "documents":
+                freed += documents.delete_all()
                 continue
             paths = _speech_dirs() if k == "speech" else [x for w in _output_wavs(k) for x in _companions(w)]
             freed += _size(paths)

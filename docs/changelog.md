@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-16 — Video (optional)
+- `video\start_video.bat`: Wan 2.2 TI2V-5B text/image to video in the comfy\ ComfyUI, own private space (port 8192,
+  `comfy\video`), `--offline --disable-metadata`, in-memory database, browser doesn't keep the open workflow.
+- `video\delete_video_drafts.bat`: delete everything / prompts only / videos only (asks first; permanent).
+- `tests\video_gpu_test.py`: one clip, timed. RTX 3080 Ti: 121 frames 1280×704, 20 steps = 581 s, peak 12.0 GB.
+
+## 2026-12-16 — Privacy: deleting really deletes
+- The Storage window is now **Storage & privacy**. Besides generated audio and pictures it lists your **chats**,
+  **memories** and **documents**, each with its own "Delete all" (never part of "Delete everything"). Deleting all
+  chats also deletes their spoken replies.
+- Deleted chats, messages, memories and document text used to stay readable inside `companion.db` (SQLite only marks
+  deleted rows as free) and its `-wal` journal. Now `secure_delete` overwrites them, every delete empties the journal,
+  and AI Studio rebuilds the file once at startup if old leftovers are in it. Same for the Football notes database.
+- Pictures no longer carry their prompt inside the PNG (ComfyUI `--disable-metadata`; the prompt is in the `.json`
+  next to the picture and is deleted with it). The picture engine also runs with `--offline` and keeps its file
+  database in memory. Options an older ComfyUI doesn't know are left out.
+- Tests: `AI_STUDIO_DOCS_DIR` (run_api_test.ps1 sets it to the scratch folder); storage_test checks that deleted text is
+  gone from the database bytes.
+
+## 2026-12-14 — Pictures: MOSS-Image instead of FLUX
+- The Images page and the chat's picture tool now use **MOSS-Image** (Apache 2.0, so pictures may be used in things you
+  sell) instead of FLUX.2 [klein] 9B (non-commercial). No ComfyUI add-on needed any more.
+- Steps are now 20 / 30 / 50 (quick / normal / best) at guidance 3. The FLUX timings below don't apply to it.
+
 ## 2026-12-10 — One-click installer
 - `setup.bat` no longer needs Python on the PC (it used to stop with "Python 3.10 - 3.12 not found" without the `py`
   launcher): it downloads python.org's official NuGet package Python 3.10.11 (SHA-512 checked) into `runtime\python`

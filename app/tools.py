@@ -170,7 +170,7 @@ TOOLS = {
              "shape": {"type": "string", "enum": ["square", "portrait", "landscape", "wide"],
                        "description": "portrait for a standing person, landscape/wide for scenes, else square."}},
             ["description"]),
-        lambda **kw: images.chat_tool(**kw), "Make pictures (FLUX, about a minute each; personal use only)"),
+        lambda **kw: images.chat_tool(**kw), "Make pictures (about a minute each)"),
 }
 
 

@@ -15,6 +15,7 @@ _db.executescript(
     """
     PRAGMA journal_mode=WAL;
     PRAGMA foreign_keys=ON;
+    PRAGMA secure_delete=ON;
     CREATE TABLE IF NOT EXISTS conversations(
         id TEXT PRIMARY KEY,
         persona_id TEXT NOT NULL,
@@ -73,6 +74,34 @@ def executemany(sql: str, rows) -> None:
         _db.commit()
 
 
+# ---------------------------------------------------------------- privacy: deleted means gone
+# secure_delete (above) overwrites deleted rows with zeros instead of only marking them free. The write-ahead
+# journal (companion.db-wal) still holds older copies of changed pages until it is checkpointed and truncated, and
+# databases from before secure_delete may hold old free pages: scrub() and compact() clear both.
+
+def scrub() -> None:
+    """Call after deleting user text: folds the journal into the database and empties it."""
+    with _lock:
+        try:
+            _db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        except sqlite3.Error:
+            pass   # a reader is busy; the next scrub/startup catches up
+
+
+def compact() -> None:
+    """Rebuild the file if it holds free pages (leftovers of old deletes), then scrub."""
+    with _lock:
+        try:
+            if _db.execute("PRAGMA freelist_count").fetchone()[0]:
+                _db.execute("VACUUM")
+        except sqlite3.Error:
+            pass
+    scrub()
+
+
+compact()
+
+
 # ---------------------------------------------------------------- conversations
 
 def create_conversation(persona_id: str) -> str:
@@ -101,6 +130,19 @@ def rename_conversation(cid: str, title: str) -> None:
 def delete_conversation(cid: str) -> None:
     execute("DELETE FROM messages WHERE conversation_id=?", (cid,))
     execute("DELETE FROM conversations WHERE id=?", (cid,))
+    scrub()
+
+
+def count_conversations() -> int:
+    return query("SELECT COUNT(*) AS n FROM conversations")[0]["n"]
+
+
+def delete_all_conversations() -> int:
+    n = count_conversations()
+    execute("DELETE FROM messages")
+    execute("DELETE FROM conversations")
+    compact()
+    return n
 
 
 def add_message(cid: str, role: str, content: str, meta: dict | None = None) -> int:
@@ -147,7 +189,20 @@ def add_memory(text: str) -> int:
 
 def update_memory(mid: int, text: str) -> None:
     execute("UPDATE memories SET text=? WHERE id=?", (text.strip(), mid))
+    scrub()   # the old wording is gone too
 
 
 def delete_memory(mid: int) -> None:
     execute("DELETE FROM memories WHERE id=?", (mid,))
+    scrub()
+
+
+def count_memories() -> int:
+    return query("SELECT COUNT(*) AS n FROM memories")[0]["n"]
+
+
+def delete_all_memories() -> int:
+    n = count_memories()
+    execute("DELETE FROM memories")
+    compact()
+    return n

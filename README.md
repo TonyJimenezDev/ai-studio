@@ -8,7 +8,9 @@ A private, fully offline AI companion **that talks back**, plus a voice studio, 
   speaking, and save it. Give any personality a voice and its replies are spoken aloud, lip-synced.
 - **Read aloud**: turn a long script into one audio file in any saved voice.
 - **Scenes**: write `Name: line` dialogue for 2–8+ characters, pick a voice for each, and get one finished conversation.
-- **Storage**: see what the generated audio takes up and delete single files or everything at once.
+- **Storage & privacy**: see what the generated audio and pictures take up and delete single files or everything at
+  once; delete all chats, memories or documents with one button each (deleted text is overwritten in the database,
+  not just hidden).
 - **Football**: go through folders of game clips one play at a time (the originals are only read), mark the player,
   rate and note each play, and build highlight reels.
 - **Images** (optional, see below): describe a picture and it's painted on your PC; personalities can make pictures too.
@@ -61,20 +63,36 @@ a sentence is complete, and playback had no gaps in either mode.
   save mood versions of a voice (e.g. `Mia angry`) and use `Mia angry:` to switch.
 
 ## Pictures (optional)
-The Images page runs FLUX.2 [klein] 9B in a private [ComfyUI](https://github.com/comfyanonymous/ComfyUI) that AI
-Studio starts only when needed. Setup doesn't install it: it's big, and the model is **non-commercial** (personal use
-only). To use it, put this in the `comfy` folder:
-- `comfy\python_embeded\`: a Python 3.12 with ComfyUI's requirements (PyTorch with CUDA), and `comfy\ComfyUI\` with
-  the [ComfyUI-GGUF](https://github.com/city96/ComfyUI-GGUF) add-on in `custom_nodes`
-- in `comfy\ComfyUI\models`: `diffusion_models\flux-2-klein-base-9b-Q4_0.gguf`, `text_encoders\Qwen3-8B-Q4_K_M.gguf`
-  and `vae\flux2-vae.safetensors`
+The Images page runs MOSS-Image in a private [ComfyUI](https://github.com/comfyanonymous/ComfyUI) that AI
+Studio starts only when needed. Setup doesn't install it because it's big (about 16 GB of models, Apache 2.0). To use
+it, put this in the `comfy` folder:
+- `comfy\python_embeded\`: a Python 3.12 with ComfyUI's requirements (PyTorch with CUDA), and `comfy\ComfyUI\`
+  (0.45.4 or newer)
+- in `comfy\ComfyUI\models`, from [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image):
+  `diffusion_models\moss_image_sft_int8_convrot.safetensors`, `text_encoders\qwen3.5_9b_int8_convrot.safetensors`
+  and `vae\flux2-vae.safetensors` (save it as `moss_flux2-vae.safetensors`)
 
 Without it, the page says the picture engine isn't set up; everything else works.
+
+## Video (optional, private)
+Short clips from a description (or a picture) with [Wan 2.2](https://github.com/Wan-Video/Wan2.2) TI2V-5B (Apache 2.0),
+in the same ComfyUI as Pictures but in its own private space. Put these in `comfy\ComfyUI\models` (about 18 GB):
+- from [Comfy-Org/Wan-2.2](https://huggingface.co/Comfy-Org/Wan-2.2): `split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors`
+  → `diffusion_models\`, `split_files/vae/wan2.2_vae.safetensors` → `vae\`
+- from [Comfy-Org/Wan_2.1_ComfyUI_repackaged](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged):
+  `split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors` → `text_encoders\`
+
+Start `video\start_video.bat`, open http://127.0.0.1:8192 and pick Templates → **Wan 2.2 5B**. Everything it makes stays
+in `comfy\video` (out of git): videos, uploaded pictures, saved workflows. Privacy: the page can't reach the internet,
+videos carry no prompt inside the file, the open workflow isn't kept in the browser and ComfyUI's database lives only
+in memory. `video\delete_video_drafts.bat` deletes everything, only the prompts/workflows, or only the videos.
+On an RTX 3080 Ti (12 GB) a 5-second 1280×704 clip takes about 10 minutes and uses the whole card.
 
 ## Folders
 `personas/` your personalities · `data/` chats & memories · `voices/` saved voices · `outputs/` audio from Read aloud
 and Scenes · `documents/` files the AI can search · `workspace/` files the AI may read/write · `models/` voice models ·
-`cache/` everything temporary · `runtime/` the private Python · `tools/` ffmpeg. All of these stay out of git.
+`cache/` everything temporary · `runtime/` the private Python · `tools/` ffmpeg · `comfy/` the optional ComfyUI (with
+your videos in `comfy/video`). All of these stay out of git.
 
 ## More
 `docs/architecture.md` (how it works), `docs/troubleshooting.md`, `docs/lessons.md` (gotchas), `docs/testing.md`,
@@ -82,5 +100,5 @@ and Scenes · `documents/` files the AI can search · `workspace/` files the AI 
 
 ## License
 MIT for this app's code. Fonts: Inter and Space Grotesk (SIL OFL, in `app/static/fonts`). Models keep their own licenses
-(Qwen3-TTS: Apache-2.0; FLUX.2 [klein] 9B: FLUX Non-Commercial License; check each Ollama model's license).
+(Qwen3-TTS: Apache-2.0; MOSS-Image: Apache-2.0; check each Ollama model's license).
 ffmpeg, which setup downloads, is GPL v3.
