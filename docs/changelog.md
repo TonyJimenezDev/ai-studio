@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-16 — Plain picture names
+- New pictures are saved as `<date>_<time>_picture.png` instead of a name made from the first words of the description
+  (a shared file shouldn't give the idea away). The description stays in the `.json` next to it. Older pictures keep
+  their names. `images_gpu_test.py` checks the name and that the PNG holds no prompt.
+
 ## 2026-12-16 — Video page
 - New **Video** page (sidebar): description → 2 s or 5 s clip, Draft (832×480) or Full (1280×704), landscape or
   portrait, optional starting picture (from your pictures, an upload, or "Make a video from it" in the picture viewer),
