@@ -100,11 +100,15 @@ for bad in ("..%2F..%2Fdata%2Fcompanion.db", "x.png", "a%20b.mp4"):
     check(http("GET", f"/api/videos/file/{bad}")[0] == 404 and http("DELETE", f"/api/videos/file/{bad}")[0] in (404, 405),
           f"bad name refused: {bad}")
 check((ROOT / "cache/test_scratch/data/companion.db").exists(), "path traversal deleted nothing")
-check(http("POST", "/api/videos/generate", {"prompt": "  "})[0] == 400, "empty description -> 400")
-check(http("POST", "/api/videos/generate", {"prompt": "x", "start_data": base64.b64encode(b"not a picture").decode()})[0] == 400,
-      "a starting 'picture' that isn't one -> 400")
-check(http("POST", "/api/videos/generate", {"prompt": "x", "start_picture": "nope.png"})[0] == 404,
-      "unknown picture from the gallery -> 404")
+# without the video engine (no comfy\ set up) every request gets 503 "not set up" before its input is looked at
+ok_or = (lambda code: code) if info["available"] else (lambda code: 503)
+if not info["available"]:
+    print("  (video engine not set up here: bad input is answered with 503 first)")
+check(http("POST", "/api/videos/generate", {"prompt": "  "})[0] == ok_or(400), "empty description refused")
+check(http("POST", "/api/videos/generate", {"prompt": "x", "start_data": base64.b64encode(b"not a picture").decode()})[0] == ok_or(400),
+      "a starting 'picture' that isn't one refused")
+check(http("POST", "/api/videos/generate", {"prompt": "x", "start_picture": "nope.png"})[0] == ok_or(404),
+      "unknown picture from the gallery refused")
 cats = {c["key"]: c for c in json.loads(http("GET", "/api/storage")[2])["categories"]}
 check(cats["videos"]["count"] == 2 and cats["videos"]["bytes"] > 0, f"Storage counts videos {cats['videos']}")
 
@@ -158,6 +162,10 @@ with sync_playwright() as pw:
             route.fulfill(status=200, content_type="application/x-ndjson", body="".join(json.dumps(x) + "\n" for x in lines))
         page.route("**/api/videos/generate", fake_generate)
         page.fill("#vidPrompt", "A paper boat floats down a rainy street")
+        if not info["available"]:          # no engine here: the button is off and says why; switch it on for the fake
+            check(page.is_disabled("#vidGo") and "set up" in page.text_content("#vidStatus"),
+                  "without the engine, Make video is off and the page says why")
+            page.evaluate("document.querySelector('#vidGo').disabled = false")
         page.click("#vidGo")
         page.wait_for_function("document.querySelectorAll('#vidGallery .vid-tile').length === 3")
         page.wait_for_function("/Done/.test(document.querySelector('#vidStatus').textContent)")
