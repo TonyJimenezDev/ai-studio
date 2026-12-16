@@ -18,6 +18,9 @@
   database in memory. Options an older ComfyUI doesn't know are left out.
 - Tests: `AI_STUDIO_DOCS_DIR` (run_api_test.ps1 sets it to the scratch folder); storage_test checks that deleted text is
   gone from the database bytes.
+- Setup: right after installing Ollama, its folder is put on setup's PATH (Ollama's tray app needs it to start its
+  server; the window's PATH was still the old one, so Ollama never answered). If Ollama doesn't answer, setup now
+  closes what it started instead of leaving the tray app running.
 
 ## 2026-12-14 — Pictures: MOSS-Image instead of FLUX
 - The Images page and the chat's picture tool now use **MOSS-Image** (Apache 2.0, so pictures may be used in things you
