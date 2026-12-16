@@ -555,7 +555,7 @@ const VoiceUI = window.VoiceUI = {
       const open = new Set($$(".store-cat.open").map(c => c.dataset.kind));
       box.innerHTML = "";
       let dataHead = false;
-      const unit = { speech: ["reply", "replies"], images: ["picture", "pictures"], chats: ["chat", "chats"],
+      const unit = { speech: ["reply", "replies"], images: ["picture", "pictures"], videos: ["video", "videos"], chats: ["chat", "chats"],
         memories: ["memory", "memories"] };
       for (const c of s.categories) {
         if (c.key === "other" && !c.count) continue;
@@ -571,7 +571,7 @@ const VoiceUI = window.VoiceUI = {
         const cat = document.createElement("div");
         cat.className = "store-cat";
         cat.dataset.kind = c.key;
-        const each = !c.group && !["speech", "images"].includes(c.key) && c.count > 0;
+        const each = !c.group && !["speech", "images", "videos"].includes(c.key) && c.count > 0;
         cat.innerHTML = `<div class="store-head">
             <button class="store-toggle" type="button" ${each ? "" : "disabled"}>${icon("play").replace('class="ic"', 'class="ic chev"')}
               <span class="store-name">${esc(c.label)}</span>
@@ -580,6 +580,7 @@ const VoiceUI = window.VoiceUI = {
           </div>
           ${c.key === "speech" ? `<div class="store-note">Spoken chat replies are kept for 7 days so “Play” on an old message is instant, then deleted automatically.</div>` : ""}
           ${c.key === "images" ? `<div class="store-note">Pictures from the Images page and the chat. Delete single pictures on the Images page.</div>` : ""}
+          ${c.key === "videos" ? `<div class="store-note">Videos from the Video page, with their descriptions and starting pictures. Delete single videos on the Video page.</div>` : ""}
           ${c.key === "chats" ? `<div class="store-note">Every chat with every personality, and their spoken replies. Delete single chats from the chat list.</div>` : ""}
           ${c.key === "memories" ? `<div class="store-note">What your personalities remember about you. Delete single ones under Memories.</div>` : ""}
           ${c.key === "documents" ? `<div class="store-note">Files in the documents folder that chats can search, and their search index.</div>` : ""}
@@ -608,8 +609,8 @@ const VoiceUI = window.VoiceUI = {
 
   async purge(what) {
     const labels = { scripts: "all Read aloud files", conversations: "all Scenes", designs: "all voice design previews",
-      speech: "all spoken chat replies", other: "the other audio files", images: "all pictures",
-      all: "ALL generated audio and pictures", chats: "ALL chats (and their spoken replies)",
+      speech: "all spoken chat replies", other: "the other audio files", images: "all pictures", videos: "all videos",
+      all: "ALL generated audio, pictures and videos", chats: "ALL chats (and their spoken replies)",
       memories: "ALL memories", documents: "ALL documents and their search index" };
     const mine = ["chats", "memories", "documents"].includes(what);
     const note = mine ? "Saved voices and personalities are not affected."
@@ -628,6 +629,7 @@ const VoiceUI = window.VoiceUI = {
     if (state.view === "read") this.loadRecent("read");
     if (state.view === "scenes") this.loadRecent("scenes");
     if (state.view === "images" && window.ImageUI) ImageUI.loadGallery();
+    if (state.view === "videos" && window.VideoUI) VideoUI.loadGallery();
   },
 };
 

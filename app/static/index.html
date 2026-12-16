@@ -42,6 +42,7 @@
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5.5L8.5 12l6.5 6.5"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.5 5v14M16.5 5v14M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4.5v11M7 11l5 4.5 5-4.5M4.5 19.5h15"/></symbol>
   </defs>
 </svg>
@@ -59,6 +60,7 @@
       <button class="nav-item" data-view="read"><svg class="ic"><use href="#i-book"/></svg>Read aloud</button>
       <button class="nav-item" data-view="scenes"><svg class="ic"><use href="#i-scene"/></svg>Scenes</button>
       <button class="nav-item" data-view="images"><svg class="ic"><use href="#i-image"/></svg>Images</button>
+      <button class="nav-item" data-view="videos"><svg class="ic"><use href="#i-film"/></svg>Video</button>
       <button class="nav-item" data-view="football"><svg class="ic"><use href="#i-ball"/></svg>Football</button>
     </nav>
 
@@ -280,6 +282,57 @@ Grandpa: Well now. I haven't seen those in fifty years.</textarea>
     </div>
   </section>
 
+  <!-- ============================================================ VIDEO -->
+  <section class="view page" data-view="videos" hidden>
+    <header class="page-head">
+      <h1>Video</h1>
+      <p>Describe a short clip, or start from one of your pictures, and it's made right here on this computer. Good for drafts and ideas; nothing leaves your PC.</p>
+    </header>
+    <div class="work-grid">
+      <div class="card">
+        <label>Describe the video
+          <textarea id="vidPrompt" class="img-prompt" rows="6" placeholder="e.g. A small red robot walks along a sunny beach at sunset, gentle waves, the camera slowly tracks beside it"></textarea></label>
+        <div class="row wrap">
+          <button class="btn" id="vidImprove" type="button"><svg class="ic"><use href="#i-spark"/></svg>Improve description</button>
+          <span id="vidImproveInfo" class="hint grow">Turns a few words into a detailed description with movement and camera. You can still edit it.</span>
+        </div>
+        <div class="img-addons">
+          <div class="hint">Add to the description:</div>
+          <div id="vidChips" class="chips"></div>
+        </div>
+        <div class="vid-start">
+          <div class="field-label">Start from a picture <span class="hint">optional: the video begins with it</span></div>
+          <div class="row wrap">
+            <div id="vidStartPreview" class="vid-start-preview" hidden><img alt=""></div>
+            <button class="btn" id="vidPickPicture" type="button"><svg class="ic"><use href="#i-image"/></svg>Choose from your pictures</button>
+            <button class="btn" id="vidUploadBtn" type="button"><svg class="ic"><use href="#i-upload"/></svg>Upload a picture</button>
+            <input type="file" id="vidUpload" accept="image/png,image/jpeg,image/webp" hidden>
+            <button class="btn ghost sm" id="vidStartClear" type="button" hidden><svg class="ic"><use href="#i-close"/></svg>Remove</button>
+          </div>
+        </div>
+        <label>Leave out <span class="hint">optional</span><input id="vidNegative" placeholder="Things you don't want, e.g. text, shaky camera"></label>
+      </div>
+      <div class="card side">
+        <div class="field"><div class="field-label">Shape</div><div class="seg" id="vidShape" role="radiogroup" aria-label="Shape"></div></div>
+        <div class="field"><div class="field-label">Quality</div><div class="seg" id="vidQuality" role="radiogroup" aria-label="Quality"></div></div>
+        <div class="field"><div class="field-label">Length</div><div class="seg" id="vidLength" role="radiogroup" aria-label="Length"></div></div>
+        <div id="vidTime" class="hint"></div>
+        <details class="img-more"><summary>More settings</summary>
+          <label>Seed <span class="hint">the same seed and description give the same video</span><input id="vidSeed" inputmode="numeric" placeholder="random"></label>
+        </details>
+        <button class="btn primary wide" id="vidGo"><svg class="ic"><use href="#i-film"/></svg>Make video</button>
+        <div class="progress" id="vidProg" hidden><div></div></div>
+        <div id="vidStatus" class="status-line"></div>
+        <div class="img-engine hint"><span id="vidEngine"></span><button class="btn ghost sm" id="vidEngineStop" type="button" hidden>Close it now</button></div>
+        <p class="hint" id="vidLicence"></p>
+      </div>
+    </div>
+    <div class="recent">
+      <div class="recent-head"><h2>Your videos</h2><span id="vidCountInfo" class="hint grow"></span><button class="btn ghost sm" data-purge="videos"><svg class="ic"><use href="#i-trash"/></svg>Delete all</button></div>
+      <div id="vidGallery" class="img-grid vid-grid"></div>
+    </div>
+  </section>
+
   <!-- ============================================================ FOOTBALL -->
   <section class="view page fb-page" data-view="football" hidden>
     <header class="page-head fb-head">
@@ -410,10 +463,41 @@ Grandpa: Well now. I haven't seen those in fifty years.</textarea>
         <button class="btn" id="ivMore" type="button"><svg class="ic"><use href="#i-dice"/></svg>More like this</button>
         <button class="btn" id="ivReuse" type="button"><svg class="ic"><use href="#i-retry"/></svg>Use these settings</button>
         <button class="btn" id="ivCopy" type="button"><svg class="ic"><use href="#i-copy"/></svg>Copy description</button>
+        <button class="btn" id="ivVideo" type="button"><svg class="ic"><use href="#i-film"/></svg>Make a video from it</button>
         <button class="btn danger" id="ivDelete" type="button"><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
       </div>
     </div>
   </div>
+</dialog>
+
+<dialog id="vidViewer" class="dialog img-viewer">
+  <div class="dialog-head">
+    <h2>Video</h2>
+    <button class="icon-btn" data-close title="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="iv-body">
+    <video id="vvVideo" controls loop playsinline></video>
+    <div class="iv-side">
+      <div id="vvPrompt" class="iv-prompt"></div>
+      <div id="vvStart" class="vid-start-preview" hidden><img alt=""><span class="hint">started from this picture</span></div>
+      <div id="vvMeta" class="hint"></div>
+      <div class="iv-actions">
+        <a class="btn" id="vvDownload" download><svg class="ic"><use href="#i-download"/></svg>Download</a>
+        <button class="btn" id="vvMore" type="button"><svg class="ic"><use href="#i-dice"/></svg>Another take</button>
+        <button class="btn" id="vvReuse" type="button"><svg class="ic"><use href="#i-retry"/></svg>Use these settings</button>
+        <button class="btn" id="vvCopy" type="button"><svg class="ic"><use href="#i-copy"/></svg>Copy description</button>
+        <button class="btn danger" id="vvDelete" type="button"><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="vidPicker" class="dialog wide">
+  <div class="dialog-head">
+    <h2>Choose a starting picture</h2>
+    <button class="icon-btn" data-close title="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+  </div>
+  <div id="vidPickerGrid" class="img-grid"></div>
 </dialog>
 
 <!-- Personalities -->
@@ -564,7 +648,7 @@ Grandpa: Well now. I haven't seen those in fifty years.</textarea>
     <h2>Storage &amp; privacy</h2>
     <button class="icon-btn" data-close title="Close"><svg class="ic"><use href="#i-close"/></svg></button>
   </div>
-  <p class="hint">Everything AI Studio keeps on this computer (nothing is uploaded). Delete single files or a whole group. “Delete everything” clears the audio and pictures it made; your chats, memories and documents have their own buttons further down. Saved voices and personalities are deleted on their own pages.</p>
+  <p class="hint">Everything AI Studio keeps on this computer (nothing is uploaded). Delete single files or a whole group. “Delete everything” clears the audio, pictures and videos it made; your chats, memories and documents have their own buttons further down. Saved voices and personalities are deleted on their own pages.</p>
   <div id="storageList" class="storage-list"></div>
   <div class="row storage-foot">
     <span id="storageStatus" class="hint grow"></span>
@@ -576,6 +660,7 @@ Grandpa: Well now. I haven't seen those in fifty years.</textarea>
 <script src="/app.js"></script>
 <script src="/voice.js"></script>
 <script src="/images.js"></script>
+<script src="/videos.js"></script>
 <script src="/football.js"></script>
 </body>
 </html>

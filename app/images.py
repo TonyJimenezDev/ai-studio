@@ -43,6 +43,7 @@ PORT = int(CONFIG.get("comfy_port", 8190))
 URL = f"http://127.0.0.1:{PORT}"
 IMAGES_DIR = OUTPUTS_DIR / "images"
 WORK_DIR = CACHE_DIR / "comfy_images"           # ComfyUI's output folder; files are moved out right away
+INPUT_DIR = CACHE_DIR / "comfy_input"           # ComfyUI's input folder (a video's starting picture); emptied after each job
 LOG_FILE = CACHE_DIR / "comfy_images.log"
 IDLE_MINUTES = float(CONFIG.get("image_idle_minutes", 5))
 MAX_RAM_GB = float(CONFIG.get("image_max_ram_gb", 20))
@@ -177,7 +178,7 @@ class _Engine:
 
     def _start_locked(self) -> None:
         tmp = CACHE_DIR / "tmp"
-        for d in (tmp, WORK_DIR, IMAGES_DIR):
+        for d in (tmp, WORK_DIR, INPUT_DIR, IMAGES_DIR):
             d.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ, TEMP=str(tmp), TMP=str(tmp), HF_HOME=str(CACHE_DIR / "hf"), HF_HUB_OFFLINE="1",
                    PIP_CACHE_DIR=str(CACHE_DIR / "pip"))
@@ -185,7 +186,7 @@ class _Engine:
             env.pop("CUDA_VISIBLE_DEVICES")
         cmd = [str(COMFY_PY), "-s", "-E", "-X", "utf8", "main.py", "--listen", "127.0.0.1", "--port", str(PORT),
                "--disable-auto-launch", "--disable-all-custom-nodes",
-               "--output-directory", str(WORK_DIR), "--preview-method", "none",
+               "--output-directory", str(WORK_DIR), "--input-directory", str(INPUT_DIR), "--preview-method", "none",
                *_privacy_args(),
                *[str(a) for a in (CONFIG.get("comfy_extra_args") or [])]]
         log = open(LOG_FILE, "a", encoding="utf-8")
@@ -266,7 +267,23 @@ class _Engine:
         except Exception:
             pass
 
-    def run(self, workflow: dict, on_progress, cancel) -> bytes:
+    def upload(self, data: bytes, name: str) -> str:
+        """Put a picture into the engine's private input folder (for a workflow's LoadImage). Returns its name."""
+        r = httpx.post(f"{URL}/upload/image", files={"image": (name, data)}, data={"overwrite": "true"}, timeout=60)
+        if r.status_code != 200:
+            raise ImageError("The engine refused the picture: " + r.text[:200])
+        return r.json()["name"]
+
+    def clear_inputs(self) -> None:
+        for p in INPUT_DIR.rglob("*") if INPUT_DIR.exists() else []:
+            if p.is_file():          # ComfyUI keeps an empty "3d" folder there; only files go
+                try:
+                    p.unlink()
+                except OSError:
+                    pass
+
+    def run(self, workflow: dict, on_progress, cancel, max_seconds: int = 1200) -> bytes:
+        """Queue one job; returns the bytes of its first saved file (a PNG, or an MP4 from SaveVideo)."""
         from websockets.sync.client import connect
         cid = uuid.uuid4().hex
         with connect(f"ws://127.0.0.1:{PORT}/ws?clientId={cid}", open_timeout=15, max_size=None) as ws:
@@ -284,9 +301,9 @@ class _Engine:
                 except TimeoutError:
                     if not self.running():
                         raise ImageError("The picture engine stopped unexpectedly. Details: " + _log_tail())
-                    if time.time() - start > 1200:
+                    if time.time() - start > max_seconds:
                         self.interrupt()
-                        raise ImageError("The picture took longer than 20 minutes; stopped.")
+                        raise ImageError(f"The job took longer than {max_seconds // 60} minutes; stopped.")
                     continue
                 if isinstance(msg, bytes):
                     continue
@@ -306,7 +323,7 @@ class _Engine:
         hist = httpx.get(f"{URL}/history/{pid}", timeout=30).json().get(pid) or {}
         pics = [i for out in (hist.get("outputs") or {}).values() for i in out.get("images", [])]
         if not pics:
-            raise ImageError("The picture engine finished without a picture.")
+            raise ImageError("The engine finished without a result.")
         pic = pics[0]
         r = httpx.get(f"{URL}/view", params={"filename": pic["filename"], "subfolder": pic.get("subfolder", ""),
                                              "type": pic.get("type", "output")}, timeout=60)
@@ -518,7 +535,7 @@ def prompt_model() -> str:
     return p.get("model") or CONFIG["fast_chat_model"]
 
 
-async def improve(text: str) -> str:
+async def improve(text: str, system: str = IMPROVE_PROMPT) -> str:
     text = (text or "").strip()
     if not text:
         raise ImageError("Write a few words first.")
@@ -526,7 +543,7 @@ async def improve(text: str) -> str:
         await asyncio.to_thread(gpu.acquire, "improving a description")
     try:
         await asyncio.to_thread(engine.make_room_for_chat, "high")
-        out = await ollama.chat_once(prompt_model(), [{"role": "system", "content": IMPROVE_PROMPT},
+        out = await ollama.chat_once(prompt_model(), [{"role": "system", "content": system},
                                                       {"role": "user", "content": text}],
                                      options={"temperature": 0.6, "num_ctx": 4096})
     finally:

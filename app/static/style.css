@@ -342,7 +342,7 @@ legend { font: 620 15px/1 var(--display); padding: 0 6px; }
 }
 @media (max-width: 760px) {
   body { overflow: auto; }
-  .app, .app.on-chat, .app.no-face { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app, .app.on-chat, .app.no-face, .app:not(.on-chat) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; gap: 8px; border-right: 0; border-bottom: 1px solid var(--line); }
   .brand { padding: 0; }
   .brand span { display: none; }
@@ -409,6 +409,18 @@ legend { font: 620 15px/1 var(--display); padding: 0 6px; }
 .iv-body { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr); gap: 18px; align-items: start; }
 .iv-body img { width: 100%; max-height: 74vh; object-fit: contain; border-radius: 12px; background: var(--raised); display: block; }
 .iv-side { display: flex; flex-direction: column; gap: 12px; }
+/* Video page: tiles, player, starting picture */
+.vid-grid .img-tile { aspect-ratio: 16 / 9; position: relative; }
+.vid-tile video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; background: var(--raised); }
+.vid-badge { position: absolute; left: 8px; bottom: 8px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: rgb(0 0 0 / .55); color: #fff; }
+.vid-badge .ic { width: 14px; height: 14px; }
+.iv-body video { width: 100%; max-height: 74vh; border-radius: 12px; background: #000; display: block; }
+.vid-start { display: flex; flex-direction: column; gap: 6px; }
+.vid-start-preview { display: flex; align-items: center; gap: 8px; }
+.vid-start-preview img, .iv-body .vid-start-preview img { width: 72px; height: 72px; max-height: none; object-fit: cover; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--raised); }
+#vidPicker .img-grid { max-height: 70vh; overflow: auto; }
 .iv-prompt { font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; max-height: 40vh; overflow-y: auto; }
 .iv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .iv-actions a.btn { text-decoration: none; color: inherit; }

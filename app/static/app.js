@@ -133,7 +133,7 @@ function scrollToBottom(force = false) {
 
 // ------------------------------------------------------------------ views
 function showView(name) {
-  if (!["chat", "voices", "read", "scenes", "images", "football"].includes(name)) name = "chat";
+  if (!["chat", "voices", "read", "scenes", "images", "videos", "football"].includes(name)) name = "chat";
   state.view = name;
   $$(".view").forEach(v => (v.hidden = v.dataset.view !== name));
   $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === name));
@@ -141,6 +141,7 @@ function showView(name) {
   if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
   if (window.VoiceUI) VoiceUI.onShow(name);
   if (window.ImageUI) ImageUI.onShow(name);
+  if (window.VideoUI) VideoUI.onShow(name);
   if (window.FootballUI) FootballUI.onShow(name);
   if (name === "chat") $("#input").focus();
 }
